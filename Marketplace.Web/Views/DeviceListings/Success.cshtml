@@ -2,75 +2,572 @@
 
 @{
     ViewData["Title"] = "Listing Created";
+
+    string categoryClass;
+    string categoryIcon;
+
+    switch (Model.Category)
+    {
+        case "Smartphone":
+            categoryClass = "success-smartphone";
+            categoryIcon = "📱";
+            break;
+
+        case "MacBook":
+            categoryClass = "success-macbook";
+            categoryIcon = "◆";
+            break;
+
+        case "Gaming Laptop":
+            categoryClass = "success-gaming";
+            categoryIcon = "🔥";
+            break;
+
+        case "Thin & Light Laptop":
+            categoryClass = "success-ultrabook";
+            categoryIcon = "✦";
+            break;
+
+        case "Business Laptop":
+            categoryClass = "success-business";
+            categoryIcon = "◆";
+            break;
+
+        case "Everyday Laptop":
+            categoryClass = "success-everyday";
+            categoryIcon = "💻";
+            break;
+
+        default:
+            categoryClass = "success-default";
+            categoryIcon = "●";
+            break;
+    }
+
+    var primaryPhoto =
+        Model.Photos?
+            .OrderBy(x => x.DisplayOrder)
+            .FirstOrDefault(x => x.IsPrimary)
+        ?? Model.Photos?
+            .OrderBy(x => x.DisplayOrder)
+            .FirstOrDefault();
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
+<style>
 
-            <div class="card shadow-sm">
-                <div class="card-body p-4">
+    .success-page {
+        padding: 60px 0 80px;
+    }
 
-                    <h2 class="text-success mb-4">
-                        Listing Created Successfully
-                    </h2>
+    .success-shell {
+        overflow: hidden;
 
-                    <h4>@Model.Title</h4>
+        border-radius: 28px;
 
-                    <hr />
+        border: 0;
 
-                    <p><strong>Category:</strong> @Model.Category</p>
-                    <p><strong>Brand:</strong> @Model.Brand</p>
-                    <p><strong>Model:</strong> @Model.Model</p>
-                    <p><strong>Condition:</strong> @Model.Condition</p>
+        box-shadow:
+            0 20px 60px rgba(0, 0, 0, 0.10);
+    }
 
-                    <p>
-                        <strong>Expected Price:</strong>
-                        @Model.ExpectedPrice.ToString("N0") MMK
-                    </p>
+    .success-header {
+        position: relative;
 
-                    <p>
-                        <strong>Status:</strong>
-                        @Model.Status
-                    </p>
+        padding: 34px;
 
-                    @if (Model.Specifications != null && Model.Specifications.Any())
-                    {
-                        <hr />
+        overflow: hidden;
+    }
 
-                        <h5 class="mb-3">Specifications</h5>
+    .success-smartphone {
+        background:
+            radial-gradient(
+                circle at top right,
+                rgba(92, 91, 255, 0.25),
+                transparent 40%
+            ),
+            linear-gradient(
+                145deg,
+                #ffffff,
+                #f0f2ff
+            );
+    }
 
-                        <div class="row">
-                            @foreach (var spec in Model.Specifications)
-                            {
-                                <div class="col-md-6 mb-3">
-                                    <div class="border rounded p-3 h-100">
-                                        <div class="text-muted small">
-                                            @spec.Name
-                                        </div>
+    .success-macbook {
+        background:
+            radial-gradient(
+                circle at top right,
+                rgba(255,255,255,0.95),
+                transparent 35%
+            ),
+            linear-gradient(
+                145deg,
+                #fbfbfb,
+                #dfe2e5
+            );
+    }
 
-                                        <div class="fw-semibold">
-                                            @spec.Value
-                                        </div>
-                                    </div>
-                                </div>
-                            }
-                        </div>
-                    }
+    .success-gaming {
+        color: white;
 
-                    <div class="mt-4">
-                        <a asp-action="Index" class="btn btn-primary">
-                            View All Listings
-                        </a>
+        background:
+            radial-gradient(
+                circle at 90% 10%,
+                rgba(255, 72, 0, 0.40),
+                transparent 35%
+            ),
+            linear-gradient(
+                145deg,
+                #111111,
+                #292929
+            );
+    }
 
-                        <a asp-action="Create" class="btn btn-outline-secondary">
-                            Create Another
-                        </a>
-                    </div>
+    .success-ultrabook {
+        background:
+            radial-gradient(
+                circle at top right,
+                rgba(45, 205, 220, 0.24),
+                transparent 40%
+            ),
+            linear-gradient(
+                145deg,
+                #ffffff,
+                #ecfbfc
+            );
+    }
 
-                </div>
+    .success-business {
+        color: white;
+
+        background:
+            radial-gradient(
+                circle at top right,
+                rgba(80, 120, 190, 0.30),
+                transparent 40%
+            ),
+            linear-gradient(
+                145deg,
+                #151d27,
+                #293d53
+            );
+    }
+
+    .success-everyday,
+    .success-default {
+        background:
+            radial-gradient(
+                circle at top right,
+                rgba(70, 140, 255, 0.20),
+                transparent 40%
+            ),
+            linear-gradient(
+                145deg,
+                #ffffff,
+                #eef4fb
+            );
+    }
+
+    .success-watermark {
+        position: absolute;
+
+        right: 24px;
+        top: -10px;
+
+        font-size: 9rem;
+
+        opacity: 0.05;
+
+        user-select: none;
+    }
+
+    .success-gaming .success-watermark,
+    .success-business .success-watermark {
+        opacity: 0.10;
+    }
+
+    .created-badge {
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 7px;
+
+        padding: 7px 13px;
+
+        border-radius: 999px;
+
+        background: rgba(255,255,255,0.65);
+
+        font-size: 0.75rem;
+
+        font-weight: 750;
+
+        letter-spacing: 0.4px;
+    }
+
+    .success-gaming .created-badge,
+    .success-business .created-badge {
+        background: rgba(255,255,255,0.12);
+        color: white;
+    }
+
+    .success-title {
+        margin-top: 20px;
+        margin-bottom: 5px;
+
+        font-size: 2rem;
+
+        font-weight: 850;
+
+        letter-spacing: -0.8px;
+    }
+
+    .success-subtitle {
+        opacity: 0.68;
+    }
+
+    .success-content {
+        background: white;
+
+        padding: 30px;
+    }
+
+    .success-grid {
+        display: grid;
+
+        grid-template-columns:
+            minmax(240px, 0.8fr)
+            minmax(0, 1.2fr);
+
+        gap: 30px;
+    }
+
+    .success-photo {
+        min-height: 300px;
+
+        border-radius: 20px;
+
+        overflow: hidden;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        background:
+            linear-gradient(
+                145deg,
+                #f4f5f7,
+                #e8eaed
+            );
+    }
+
+    .success-photo img {
+        width: 100%;
+        height: 100%;
+
+        min-height: 300px;
+
+        object-fit: contain;
+    }
+
+    .success-photo-placeholder {
+        text-align: center;
+
+        color: #8b9098;
+    }
+
+    .success-photo-placeholder .icon {
+        font-size: 3rem;
+
+        opacity: 0.45;
+
+        margin-bottom: 8px;
+    }
+
+    .success-summary {
+        border-radius: 20px;
+
+        padding: 24px;
+
+        background: #fafafa;
+
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .success-price-label {
+        color: #888;
+
+        font-size: 0.8rem;
+    }
+
+    .success-price {
+        font-size: 1.9rem;
+
+        font-weight: 850;
+
+        letter-spacing: -0.7px;
+
+        margin-bottom: 18px;
+    }
+
+    .summary-row {
+        display: flex;
+
+        justify-content: space-between;
+
+        gap: 20px;
+
+        padding: 9px 0;
+
+        border-bottom:
+            1px solid rgba(0,0,0,0.06);
+    }
+
+    .summary-row:last-child {
+        border-bottom: 0;
+    }
+
+    .summary-label {
+        color: #888;
+
+        font-size: 0.85rem;
+    }
+
+    .summary-value {
+        text-align: right;
+
+        font-weight: 700;
+    }
+
+    .success-actions {
+        display: flex;
+
+        flex-wrap: wrap;
+
+        gap: 10px;
+
+        margin-top: 28px;
+    }
+
+    .success-actions .btn {
+        border-radius: 12px;
+
+        padding: 10px 18px;
+
+        font-weight: 650;
+    }
+
+    @@media(max-width: 767px) {
+
+        .success-page {
+            padding-top: 30px;
+        }
+
+        .success-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .success-header,
+        .success-content {
+            padding: 22px;
+        }
+
+        .success-title {
+            font-size: 1.6rem;
+        }
+
+        .success-actions {
+            flex-direction: column;
+        }
+
+        .success-actions .btn {
+            width: 100%;
+        }
+
+    }
+
+</style>
+
+
+<div class="container success-page">
+
+    <div class="success-shell">
+
+        <div class="success-header @categoryClass">
+
+            <div class="success-watermark">
+                @categoryIcon
+            </div>
+
+            <div class="created-badge">
+                ✓ Listing Created
+            </div>
+
+            <h1 class="success-title">
+                @Model.Title
+            </h1>
+
+            <div class="success-subtitle">
+
+                @Model.Brand
+
+                @if (!string.IsNullOrWhiteSpace(Model.Model))
+                {
+                    <span> • @Model.Model</span>
+                }
+
             </div>
 
         </div>
+
+
+        <div class="success-content">
+
+            <div class="success-grid">
+
+                <div>
+
+                    <div class="success-photo">
+
+                        @if (primaryPhoto != null)
+                        {
+                            <img src="@primaryPhoto.FilePath"
+                                 alt="@Model.Title" />
+                        }
+                        else
+                        {
+                            <div class="success-photo-placeholder">
+
+                                <div class="icon">
+                                    📷
+                                </div>
+
+                                <div>
+                                    No photo uploaded
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+
+                <div class="success-summary">
+
+                    <div class="success-price-label">
+                        Expected Price
+                    </div>
+
+                    <div class="success-price">
+                        @Model.ExpectedPrice.ToString("N0")
+                        <span style="font-size:0.65em;">
+                            MMK
+                        </span>
+                    </div>
+
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+                            Category
+                        </span>
+
+                        <span class="summary-value">
+                            @Model.Category
+                        </span>
+
+                    </div>
+
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+                            Condition
+                        </span>
+
+                        <span class="summary-value">
+                            @Model.Condition
+                        </span>
+
+                    </div>
+
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+                            Status
+                        </span>
+
+                        <span class="summary-value">
+                            @Model.Status
+                        </span>
+
+                    </div>
+
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+                            Photos
+                        </span>
+
+                        <span class="summary-value">
+                            @(Model.Photos?.Count ?? 0)
+                        </span>
+
+                    </div>
+
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+                            Listed
+                        </span>
+
+                        <span class="summary-value">
+                            @(Model.CreatedAt
+                                .ToLocalTime()
+                                .ToString("dd MMM yyyy"))
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="success-actions">
+
+                <a asp-action="Details"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-primary">
+
+                    View Listing
+
+                </a>
+
+                <a asp-action="Create"
+                   class="btn btn-outline-secondary">
+
+                    Create Another
+
+                </a>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-dark">
+
+                    Marketplace
+
+                </a>
+
+            </div>
+
+        </div>
+
     </div>
+
 </div>

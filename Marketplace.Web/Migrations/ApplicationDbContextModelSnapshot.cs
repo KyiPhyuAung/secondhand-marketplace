@@ -45,6 +45,9 @@ namespace Marketplace.Web.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
                     b.Property<decimal>("ExpectedPrice")
                         .HasColumnType("numeric");
 
@@ -63,6 +66,37 @@ namespace Marketplace.Web.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("DeviceListings");
+                });
+
+            modelBuilder.Entity("Marketplace.Web.Models.ListingPhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DeviceListingId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceListingId");
+
+                    b.ToTable("ListingPhotos");
                 });
 
             modelBuilder.Entity("Marketplace.Web.Models.ListingSpecification", b =>
@@ -91,6 +125,17 @@ namespace Marketplace.Web.Migrations
                     b.ToTable("ListingSpecifications");
                 });
 
+            modelBuilder.Entity("Marketplace.Web.Models.ListingPhoto", b =>
+                {
+                    b.HasOne("Marketplace.Web.Models.DeviceListing", "DeviceListing")
+                        .WithMany("Photos")
+                        .HasForeignKey("DeviceListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DeviceListing");
+                });
+
             modelBuilder.Entity("Marketplace.Web.Models.ListingSpecification", b =>
                 {
                     b.HasOne("Marketplace.Web.Models.DeviceListing", "DeviceListing")
@@ -104,6 +149,8 @@ namespace Marketplace.Web.Migrations
 
             modelBuilder.Entity("Marketplace.Web.Models.DeviceListing", b =>
                 {
+                    b.Navigation("Photos");
+
                     b.Navigation("Specifications");
                 });
 #pragma warning restore 612, 618

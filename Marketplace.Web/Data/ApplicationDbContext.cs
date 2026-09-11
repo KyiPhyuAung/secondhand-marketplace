@@ -13,4 +13,6 @@ public class ApplicationDbContext : DbContext
     public DbSet<DeviceListing> DeviceListings { get; set; }
 
     public DbSet<ListingSpecification> ListingSpecifications { get; set; }
+
+    public DbSet<ListingPhoto> ListingPhotos { get; set; }
 }

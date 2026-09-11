@@ -12,6 +12,8 @@ public class DeviceListing
 
     public string Model { get; set; } = string.Empty;
 
+    public string? Description { get; set; }
+
     public decimal ExpectedPrice { get; set; }
 
     public string Condition { get; set; } = string.Empty;
@@ -21,4 +23,6 @@ public class DeviceListing
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public List<ListingSpecification> Specifications { get; set; } = new();
+
+    public List<ListingPhoto> Photos { get; set; } = new();
 }

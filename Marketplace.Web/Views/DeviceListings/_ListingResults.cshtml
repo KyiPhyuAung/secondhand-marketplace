@@ -1,0 +1,405 @@
+@model IEnumerable<Marketplace.Web.Models.DeviceListing>
+
+@{
+    string? currentSearch = ViewBag.Search as string;
+    string? currentBrand = ViewBag.SelectedBrand as string;
+    string? currentCategory = ViewBag.SelectedCategory as string;
+    string currentSort = ViewBag.SelectedSort as string ?? "newest";
+}
+
+    <!-- =========================
+         RESULTS / SORT
+         ========================= -->
+
+    <div class="results-bar">
+
+        <div class="result-count">
+
+            <strong>
+                @Model.Count()
+            </strong>
+
+            @(Model.Count() == 1
+                ? "listing"
+                : "listings")
+
+            found
+
+        </div>
+
+
+        <form asp-action="Index"
+              method="get"
+              class="sort-form">
+
+            <input type="hidden"
+                   name="search"
+                   value="@currentSearch" />
+
+            <input type="hidden"
+                   name="brand"
+                   value="@currentBrand" />
+
+            <input type="hidden"
+                   name="category"
+                   value="@currentCategory" />
+
+
+            <label class="sort-label">
+                Sort by
+            </label>
+
+
+            <select name="sort"
+                    class="sort-select">
+
+                <option value="newest"
+                        selected="@(currentSort == "newest")">
+
+                    Newest
+
+                </option>
+
+                <option value="oldest"
+                        selected="@(currentSort == "oldest")">
+
+                    Oldest
+
+                </option>
+
+                <option value="price-low"
+                        selected="@(currentSort == "price-low")">
+
+                    Price: Low to High
+
+                </option>
+
+                <option value="price-high"
+                        selected="@(currentSort == "price-high")">
+
+                    Price: High to Low
+
+                </option>
+
+            </select>
+
+        </form>
+
+    </div>
+
+
+    <!-- =========================
+         LISTINGS
+         ========================= -->
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+
+            <div style="
+                font-size:3rem;
+                margin-bottom:12px;">
+                🔎
+            </div>
+
+            <h4>
+                No matching listings
+            </h4>
+
+            <p class="text-muted mb-3">
+                Try another search term or remove some filters.
+            </p>
+
+
+            <a asp-action="Index"
+               class="btn btn-dark">
+
+                Clear Filters
+
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <div class="marketplace-grid">
+
+            @foreach (
+                var listing in Model
+            )
+            {
+                string categoryClass;
+                string categoryIcon;
+
+
+                switch (
+                    listing.Category
+                )
+                {
+
+                    case "Smartphone":
+
+                        categoryClass =
+                            "category-smartphone";
+
+                        categoryIcon =
+                            "📱";
+
+                        break;
+
+
+                    case "MacBook":
+
+                        categoryClass =
+                            "category-macbook";
+
+                        categoryIcon =
+                            "◆";
+
+                        break;
+
+
+                    case "Gaming Laptop":
+
+                        categoryClass =
+                            "category-gaming";
+
+                        categoryIcon =
+                            "🔥";
+
+                        break;
+
+
+                    case "Thin & Light Laptop":
+
+                        categoryClass =
+                            "category-ultrabook";
+
+                        categoryIcon =
+                            "✦";
+
+                        break;
+
+
+                    case "Business Laptop":
+
+                        categoryClass =
+                            "category-business";
+
+                        categoryIcon =
+                            "◆";
+
+                        break;
+
+
+                    default:
+
+                        categoryClass =
+                            "category-everyday";
+
+                        categoryIcon =
+                            "💻";
+
+                        break;
+                }
+
+
+                var photos =
+                    listing.Photos?
+                        .OrderByDescending(
+                            x => x.IsPrimary
+                        )
+                        .ThenBy(
+                            x => x.DisplayOrder
+                        )
+                        .ToList();
+
+
+                var primaryPhoto =
+                    photos?
+                        .FirstOrDefault();
+
+
+                <article class="
+                    listing-card
+                    @categoryClass">
+
+
+                    <!-- MEDIA -->
+
+                    <div class="listing-media">
+
+
+                        @if (
+                            primaryPhoto != null
+                        )
+                        {
+
+                            <img
+                                src="@primaryPhoto.FilePath"
+                                alt="@listing.Title"
+                                class="listing-photo" />
+
+                        }
+                        else
+                        {
+
+                            <div class="brand-showcase">
+
+                                <div class="
+                                    brand-showcase-name">
+
+                                    @listing.Brand
+
+                                </div>
+
+
+                                @if (
+                                    !string.IsNullOrWhiteSpace(
+                                        listing.Model
+                                    )
+                                )
+                                {
+                                    <div class="
+                                        brand-showcase-model">
+
+                                        @listing.Model
+
+                                    </div>
+                                }
+
+                            </div>
+
+                        }
+
+
+                        <div class="category-badge">
+
+                            <span>
+                                @categoryIcon
+                            </span>
+
+                            @listing.Category
+
+                        </div>
+
+
+                        @if (
+                            photos != null &&
+                            photos.Count > 1
+                        )
+                        {
+
+                            <div class="photo-count">
+
+                                📷 @photos.Count
+
+                            </div>
+
+                        }
+
+                    </div>
+
+
+                    <!-- BODY -->
+
+                    <div class="listing-body">
+
+
+                        <h2 class="listing-title">
+
+                            @listing.Title
+
+                        </h2>
+
+
+                        <div class="listing-subtitle">
+
+                            @listing.Brand
+
+                            @if (
+                                !string.IsNullOrWhiteSpace(
+                                    listing.Model
+                                )
+                            )
+                            {
+                                <span>
+                                    • @listing.Model
+                                </span>
+                            }
+
+                        </div>
+
+
+                        @if (
+                            !string.IsNullOrWhiteSpace(
+                                listing.Description
+                            )
+                        )
+                        {
+                            <div class="
+                                listing-description">
+
+                                @listing.Description
+
+                            </div>
+                        }
+
+
+                        <div class="listing-info">
+
+
+                            <div class="info-row">
+
+                                <span class="info-label">
+                                    Condition
+                                </span>
+
+                                <span class="info-value">
+                                    @listing.Condition
+                                </span>
+
+                            </div>
+
+
+                            <div class="info-row">
+
+                                <span class="info-label">
+                                    Status
+                                </span>
+
+                                <span class="info-value">
+                                    @listing.Status
+                                </span>
+
+                            </div>
+
+
+                            <div class="listing-price">
+
+                                @(listing.ExpectedPrice.ToString("N0"))
+
+                                <span>
+                                    MMK
+                                </span>
+
+                            </div>
+
+
+                            <a asp-action="Details"
+                               asp-route-id="@listing.Id"
+                               class="details-button">
+
+                                View Details →
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+            }
+
+        </div>
+    }
