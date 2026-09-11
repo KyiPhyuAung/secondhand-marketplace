@@ -1,0 +1,77 @@
+@model Marketplace.Web.Models.DeviceListing
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+
+                    <span class="badge bg-secondary mb-3">
+                        @Model.Category
+                    </span>
+
+                    <h2>@Model.Title</h2>
+
+                    <hr />
+
+                    <p><strong>Brand:</strong> @Model.Brand</p>
+                    <p><strong>Model:</strong> @Model.Model</p>
+                    <p><strong>Condition:</strong> @Model.Condition</p>
+
+                    <p>
+                        <strong>Expected Price:</strong>
+                        @Model.ExpectedPrice.ToString("N0") MMK
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        @Model.Status
+                    </p>
+
+                    <p>
+                        <strong>Created:</strong>
+                        @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                    </p>
+
+                    @if (Model.Specifications != null && Model.Specifications.Any())
+                    {
+                        <hr />
+
+                        <h5 class="mb-3">Specifications</h5>
+
+                        <div class="row">
+                            @foreach (var spec in Model.Specifications)
+                            {
+                                <div class="col-md-6 mb-3">
+                                    <div class="border rounded p-3 h-100">
+                                        <div class="text-muted small">
+                                            @spec.Name
+                                        </div>
+
+                                        <div class="fw-semibold">
+                                            @spec.Value
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="mt-4">
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            Back to Listings
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

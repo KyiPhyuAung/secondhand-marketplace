@@ -1,0 +1,171 @@
+@model Marketplace.Web.Models.DeviceListing
+
+@{
+    ViewData["Title"] = "Create Listing";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+
+                    <h2 class="mb-4">Create Device Listing</h2>
+
+                    <form asp-action="Create" method="post">
+
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label"></label>
+                            <input asp-for="Title" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Category" class="form-label"></label>
+
+                            <select asp-for="Category"
+                                    id="categorySelect"
+                                    class="form-select">
+
+                                <option value="">Select category</option>
+                                <option value="Smartphone">Smartphone</option>
+                                <option value="MacBook">MacBook</option>
+                                <option value="Gaming Laptop">Gaming Laptop</option>
+
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Brand" class="form-label"></label>
+                            <input asp-for="Brand" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Model" class="form-label"></label>
+                            <input asp-for="Model" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Condition" class="form-label"></label>
+
+                            <select asp-for="Condition" class="form-select">
+                                <option value="">Select condition</option>
+                                <option>10/10</option>
+                                <option>9/10</option>
+                                <option>8/10</option>
+                                <option>7/10</option>
+                                <option>6/10</option>
+                                <option>5/10</option>
+                            </select>
+                        </div>
+
+                        <div id="dynamicSpecifications"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="ExpectedPrice" class="form-label">
+                                Expected Price
+                            </label>
+
+                            <input asp-for="ExpectedPrice"
+                                   class="form-control"
+                                   type="number"
+                                   step="1000" />
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Save Listing
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+<script>
+
+const specifications = {
+
+    "Smartphone": [
+        { name: "Storage", label: "Storage" },
+        { name: "Color", label: "Color" },
+        { name: "Battery Health", label: "Battery Health (%)" },
+        { name: "Screen Condition", label: "Screen Condition" },
+        { name: "Back Glass", label: "Back Glass" },
+        { name: "Frame Condition", label: "Frame Condition" },
+        { name: "Face ID / Fingerprint", label: "Face ID / Fingerprint" },
+        { name: "Repair History", label: "Repair History" }
+    ],
+
+    "MacBook": [
+        { name: "Chip", label: "Chip" },
+        { name: "RAM", label: "RAM" },
+        { name: "Storage", label: "Storage" },
+        { name: "Screen Size", label: "Screen Size" },
+        { name: "Battery Health", label: "Battery Health (%)" },
+        { name: "Cycle Count", label: "Battery Cycle Count" },
+        { name: "Keyboard Condition", label: "Keyboard Condition" },
+        { name: "Display Condition", label: "Display Condition" },
+        { name: "Repair History", label: "Repair History" }
+    ],
+
+    "Gaming Laptop": [
+        { name: "CPU", label: "CPU" },
+        { name: "GPU", label: "GPU" },
+        { name: "VRAM", label: "GPU VRAM" },
+        { name: "RAM", label: "RAM" },
+        { name: "Storage", label: "Storage" },
+        { name: "Display", label: "Display" },
+        { name: "Refresh Rate", label: "Refresh Rate" },
+        { name: "Battery Condition", label: "Battery Condition" },
+        { name: "Keyboard Condition", label: "Keyboard Condition" },
+        { name: "Repair History", label: "Repair History" }
+    ]
+
+};
+
+const categorySelect = document.getElementById("categorySelect");
+const container = document.getElementById("dynamicSpecifications");
+
+categorySelect.addEventListener("change", function () {
+
+    container.innerHTML = "";
+
+    const category = this.value;
+
+    if (!specifications[category]) {
+        return;
+    }
+
+    specifications[category].forEach((spec, index) => {
+
+        const wrapper = document.createElement("div");
+
+        wrapper.className = "mb-3";
+
+        wrapper.innerHTML = `
+            <label class="form-label">${spec.label}</label>
+
+            <input type="hidden"
+                   name="Specifications[${index}].Name"
+                   value="${spec.name}" />
+
+            <input type="text"
+                   name="Specifications[${index}].Value"
+                   class="form-control" />
+        `;
+
+        container.appendChild(wrapper);
+
+    });
+
+});
+
+</script>
+
+}

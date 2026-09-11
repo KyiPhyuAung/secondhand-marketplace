@@ -1,0 +1,76 @@
+@model Marketplace.Web.Models.DeviceListing
+
+@{
+    ViewData["Title"] = "Listing Created";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+
+                    <h2 class="text-success mb-4">
+                        Listing Created Successfully
+                    </h2>
+
+                    <h4>@Model.Title</h4>
+
+                    <hr />
+
+                    <p><strong>Category:</strong> @Model.Category</p>
+                    <p><strong>Brand:</strong> @Model.Brand</p>
+                    <p><strong>Model:</strong> @Model.Model</p>
+                    <p><strong>Condition:</strong> @Model.Condition</p>
+
+                    <p>
+                        <strong>Expected Price:</strong>
+                        @Model.ExpectedPrice.ToString("N0") MMK
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        @Model.Status
+                    </p>
+
+                    @if (Model.Specifications != null && Model.Specifications.Any())
+                    {
+                        <hr />
+
+                        <h5 class="mb-3">Specifications</h5>
+
+                        <div class="row">
+                            @foreach (var spec in Model.Specifications)
+                            {
+                                <div class="col-md-6 mb-3">
+                                    <div class="border rounded p-3 h-100">
+                                        <div class="text-muted small">
+                                            @spec.Name
+                                        </div>
+
+                                        <div class="fw-semibold">
+                                            @spec.Value
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="mt-4">
+                        <a asp-action="Index" class="btn btn-primary">
+                            View All Listings
+                        </a>
+
+                        <a asp-action="Create" class="btn btn-outline-secondary">
+                            Create Another
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
