@@ -1,0 +1,18 @@
+@model Marketplace.Web.Models.DeviceListing
+<div class="nx98-contact-card">
+    <div class="nx98-contact-title"><span>SELLER CONTACT</span><strong>@Model.ExpectedPrice.ToString("N0") <small>MMK</small></strong></div>
+    @if (ViewBag.IsOwner == true) {
+        <div class="nx98-action-buttons"><a class="mp-btn mp-btn-dark" asp-action="Edit" asp-route-id="@Model.Id">Edit listing</a><a class="mp-btn mp-btn-light" asp-controller="Connect" asp-action="Index">Messages &amp; offers</a></div>
+    } else if (Model.Status == "Available" && !string.IsNullOrEmpty(Model.SellerId)) {
+        if (User.Identity?.IsAuthenticated == true) {
+            <div class="nx98-action-buttons">
+                <form asp-controller="Connect" asp-action="Start" method="post"><input type="hidden" name="listingId" value="@Model.Id"/><button class="mp-btn mp-btn-dark" type="submit">Message seller</button><button class="mp-btn mp-btn-light" type="submit" name="offer" value="true">Make an offer</button></form>
+                <form asp-action="SetInterest" asp-route-id="@Model.Id" method="post"><input type="hidden" name="interested" value="@(ViewBag.Interested == true ? "false" : "true")"/><input type="hidden" name="welcome" value="true"/><button class="mp-btn mp-btn-light" type="submit" aria-pressed="@(ViewBag.Interested == true ? "true" : "false")">@(ViewBag.Interested == true ? "♥ Interested · Remove" : "♡ I'm interested")</button></form>
+            </div>
+            <p class="nx98-contact-note">Save a device · may open a chat with an automatic Nexora welcome. No reservation.</p>
+        } else { <div class="nx98-action-buttons"><a class="mp-btn mp-btn-dark" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@(Url.Action("Details", "DeviceListings", new { id = Model.Id }))">Sign in to contact seller</a></div> }
+    } else {
+        <p class="nx98-contact-note">@(Model.Status == "Sold" ? "Sold out — this device is no longer available." : "This listing is not open for new negotiations.")</p>
+        @if (User.Identity?.IsAuthenticated == true && ViewBag.Interested == true) { <form asp-action="SetInterest" asp-route-id="@Model.Id" method="post"><input type="hidden" name="interested" value="false"/><button class="mp-btn mp-btn-light" type="submit">Remove interest</button></form> }
+    }
+</div>

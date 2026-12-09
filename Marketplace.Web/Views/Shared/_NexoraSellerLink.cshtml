@@ -1,0 +1,7 @@
+@model Marketplace.Web.Models.DeviceListing
+@if (!string.IsNullOrWhiteSpace(Model.SellerId) && Model.Seller != null) {
+    var name = string.IsNullOrWhiteSpace(Model.Seller.DisplayName) ? "Nexora member" : Model.Seller.DisplayName;
+    <a class="nx99-seller" asp-area="" asp-controller="People" asp-action="Member" asp-route-id="@Model.SellerId">
+        <span class="nx99-initial" aria-hidden="true">@name.Trim().FirstOrDefault()</span><span><small>LISTED BY</small><strong>@name</strong><small>View seller profile →</small></span>
+    </a>
+} else { <span class="nx99-muted">Seller profile unavailable</span> }

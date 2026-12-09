@@ -1,0 +1,45 @@
+/* Nexora R9.9.1: persistent global navigation and bell-anchored notification popover. */
+:root{--nx991-header-h:72px;scroll-padding-top:calc(var(--nx991-header-h) + 12px)}
+html body.mp-body.mp-studio{--nx-rail-top:calc(var(--nx991-header-h) + 12px)}
+html body.mp-body.mp-studio>header.mp-header{position:sticky!important;top:0!important;z-index:1045!important;flex:0 0 auto;overflow:visible!important;transform:none!important;isolation:isolate;background:var(--r6-surface,#f3f6fc);border-bottom:1px solid var(--r6-line,#d5ddeb);box-shadow:0 4px 20px var(--r6-shadow,#17263f18)}
+html body.mp-body.mp-studio:not(:has(#connect-app)){overflow-x:clip;overflow-y:visible}
+html body.mp-body.mp-studio>header.mp-header .mp-nav{padding-block:8px}
+/* Keep logo, bell and menu on the same row on compact screens. */
+html body.mp-body.mp-studio>header.mp-header .mp-nav-inner{column-gap:8px;row-gap:4px}
+html body.mp-body.mp-studio>header.mp-header .mp-brand{margin-right:0;flex:none;gap:7px}
+html body.mp-body.mp-studio>header.mp-header #r95-notifications{margin-inline:0 5px}
+html body.mp-body.mp-studio>header.mp-header #r95-bell[aria-expanded=true]{border-color:var(--r6-blue);background:var(--r6-hero);color:var(--r6-blue);box-shadow:0 0 0 2px var(--r6-line);transform:none;border-radius:15px}
+@media(max-width:1399.98px){
+ html body.mp-body.mp-studio>header.mp-header .navbar-toggler{margin-left:auto}
+ html body.mp-body.mp-studio>header.mp-header #mainNavbar.show{max-height:min(62dvh,430px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+}
+@media(max-width:380px){html body.mp-body.mp-studio>header.mp-header .mp-nav-inner{padding-inline:10px;column-gap:6px}html body.mp-body.mp-studio>header.mp-header .mp-brand .nx-mark{width:34px;height:34px}html body.mp-body.mp-studio>header.mp-header .mp-brand{font-size:1.12rem}}
+/* Offset only rails that are already sticky at the relevant breakpoint. Do not make compact panels sticky. */
+@media(min-width:960px){html body.mp-body.mp-studio :is(.studio-home-right,.mp-browse-rail,.mp-detail-right){top:var(--nx-rail-top)!important;max-height:max(100px,calc(100vh - var(--nx991-header-h) - 24px))!important;max-height:max(100px,calc(100dvh - var(--nx991-header-h) - 24px))!important}html body.mp-body.mp-studio .mp-detail-right{max-height:max(90px,calc(100dvh - var(--nx991-header-h) - 120px))!important}}
+@media(min-width:960px) and (hover:hover) and (pointer:fine){html body.mp-body.mp-studio :is(.r7-profile-rail,.nx-insights-rail){top:var(--nx-rail-top)!important;max-height:max(100px,calc(100dvh - var(--nx991-header-h) - 28px))!important}}
+@media(min-width:1280px) and (hover:hover) and (pointer:fine){html body.mp-body.mp-studio :is(.studio-home-left,.mp-filter-rail,.mp-detail-left){top:var(--nx-rail-top)!important;max-height:max(100px,calc(100dvh - var(--nx991-header-h) - 28px))!important}}
+/* This popover is portalled to body to escape the header backdrop-filter. JS anchors it to the actual bell rectangle. */
+#r95-notification-panel:not([hidden]){position:fixed;inset:auto;left:var(--nx991-panel-x,8px);top:var(--nx991-panel-y,80px);width:var(--nx991-panel-w,390px);max-width:none;max-height:var(--nx991-panel-max,calc(100dvh - 92px));z-index:1102;display:flex;flex-direction:column;gap:10px;padding:15px;overflow:visible;border-radius:18px;box-shadow:0 14px 48px #11182730,0 2px 8px var(--r6-shadow);animation:nx991-open .2s cubic-bezier(.2,.7,.3,1) both;transform-origin:var(--nx991-pointer-x,50%) top}
+#r95-notification-panel[hidden]{display:none!important}
+#r95-notification-panel .nx991-note-pointer{position:absolute;top:-7px;left:calc(var(--nx991-pointer-x,50%) - 7px);width:14px;height:14px;background:var(--n-bg);border-left:1px solid var(--n-line);border-top:1px solid var(--n-line);transform:rotate(45deg);pointer-events:none}
+#r95-notification-panel>header{position:relative;flex:0 0 auto;gap:12px}
+#r95-notification-panel h2{font-size:1.35rem;letter-spacing:-.025em;margin:0}
+#r95-notification-panel #r95-close{flex:none;width:36px;height:36px;border-radius:50%;font-size:1.4rem}
+#r95-notification-status{flex:none;margin:0;font-size:.8rem}
+.nx991-note-filters{display:flex;gap:7px;flex:none}
+.nx991-note-filters button{border:1px solid transparent;border-radius:999px;background:transparent;color:var(--n-muted);font-weight:700;font-size:.84rem;padding:7px 14px;min-height:34px}
+.nx991-note-filters button[aria-pressed=true]{background:var(--n-card);border-color:var(--n-line);color:var(--n-ink)}
+#r95-notification-list{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:5px;padding:2px}
+#r95-notification-list>.r95-note{position:relative;flex:none;padding:10px 12px 10px 10px;border:1px solid transparent;border-radius:12px;gap:11px;background:transparent;transition:background .16s,border-color .16s;transform:none!important}
+#r95-notification-list>.r95-note.unread{background:var(--n-card);border-color:var(--n-line);padding-right:25px}
+#r95-notification-list>.r95-note.unread::after{content:'';position:absolute;right:10px;top:50%;width:8px;height:8px;border-radius:50%;background:var(--n-accent);transform:translateY(-50%)}
+#r95-notification-list>.r95-note:hover{background:var(--n-card);border-color:var(--n-line);border-radius:12px}
+#r95-notification-list>.r95-note .nx-note-art{width:52px;height:52px;flex:none;object-fit:contain;border-radius:12px}
+#r95-notification-list .r95-note-copy strong{font-size:.86rem;line-height:1.35}
+#r95-notification-list .r95-note-copy small{font-size:.77rem;line-height:1.35}
+#r95-notification-panel>a{flex:none;margin:0;padding:9px 0 1px;text-align:center;border-top:1px solid var(--n-line);font-size:.86rem}
+#r95-notification-panel :focus-visible{outline:2px solid var(--n-accent);outline-offset:1px}
+#r95-toasts{top:calc(var(--nx991-header-h) + 10px);max-height:max(0px,calc(100dvh - var(--nx991-header-h) - 20px))}
+@keyframes nx991-open{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-height:430px){#r95-notification-panel:not([hidden]){padding:8px;gap:5px}#r95-notification-panel h2{font-size:1.05rem}#r95-notification-panel>header small{display:none}#r95-notification-panel>a{padding:4px 0 0}#r95-notification-status{font-size:.73rem}}
+@media(prefers-reduced-motion:reduce){#r95-notification-panel:not([hidden]),#r95-notification-list>.r95-note{animation:none!important;transition:none!important}}

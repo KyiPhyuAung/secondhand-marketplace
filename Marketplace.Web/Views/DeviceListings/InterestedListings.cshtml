@@ -1,0 +1,8 @@
+@model IEnumerable<Marketplace.Web.Models.DeviceListing>
+@{ ViewData["Title"] = "Interested devices"; }
+<section class="r6-edit r6-surface"><h1>Interested devices</h1><p>Devices you have marked as interesting.</p>
+@if (!Model.Any()) { <p>No saved devices yet. <a asp-action="Index">Explore devices</a>.</p> }
+@foreach (var item in Model) {
+    <article class="r6-saved"><div><a asp-action="Details" asp-route-id="@item.Id"><strong>@item.Title</strong></a><p>@item.ExpectedPrice.ToString("N0") MMK · @item.Status</p></div><form asp-action="SetInterest" asp-route-id="@item.Id" method="post"><input type="hidden" name="interested" value="false"/><button class="mp-btn mp-btn-dark" type="submit">Remove</button></form></article>
+}
+</section>

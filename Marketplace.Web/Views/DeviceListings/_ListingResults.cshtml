@@ -31,6 +31,8 @@
         <form asp-action="Index"
               method="get"
               class="sort-form">
+            <input type="hidden" name="minPrice" value="@ViewBag.MinPrice" />
+            <input type="hidden" name="maxPrice" value="@ViewBag.MaxPrice" />
 
             <input type="hidden"
                    name="search"
@@ -386,7 +388,8 @@
                             </div>
 
 
-                            <a asp-action="Details"
+                            <partial name="_NexoraSellerLink" model="listing" />
+                            <a asp-area="" asp-controller="DeviceListings" asp-action="Details"
                                asp-route-id="@listing.Id"
                                class="details-button">
 

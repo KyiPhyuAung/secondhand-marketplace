@@ -1,0 +1,375 @@
+@model IEnumerable<Marketplace.Web.Models.DeviceListing>
+
+@{
+    ViewData["Title"] = "My Listings";
+    var listings = Model.ToList();
+    var interestCounts = ViewBag.InterestCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<style>
+    body {
+        background:
+            radial-gradient(circle at 5% 5%, rgba(43,55,72,.07), transparent 30%),
+            radial-gradient(circle at 95% 5%, rgba(57,115,160,.06), transparent 32%),
+            linear-gradient(180deg, #f6f7f9 0%, #fff 50%, #f4f6f8 100%);
+        min-height: 100vh;
+    }
+
+    .my-shell {
+        width: min(calc(100% - 48px), 1550px);
+        margin: 0 auto;
+        padding: 45px 0 80px;
+    }
+
+    .my-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        margin-bottom: 30px;
+    }
+
+    .my-title {
+        margin: 0;
+        font-size: 2.4rem;
+        font-weight: 850;
+        letter-spacing: -1.3px;
+    }
+
+    .my-subtitle {
+        margin: 5px 0 0;
+        color: #737982;
+    }
+
+    .create-button {
+        border-radius: 14px;
+        padding: 11px 19px;
+        background: linear-gradient(135deg, #202832, #3b4654);
+        color: #fff;
+        font-weight: 720;
+        text-decoration: none;
+        box-shadow: 0 8px 22px rgba(20,30,40,.16);
+        transition: .2s ease;
+    }
+
+    .create-button:hover {
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 13px 30px rgba(20,30,40,.22);
+    }
+
+    .summary-panel {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 20px;
+        margin-bottom: 22px;
+        border: 1px solid rgba(0,0,0,.05);
+        border-radius: 20px;
+        background: rgba(255,255,255,.82);
+        backdrop-filter: blur(18px);
+        box-shadow: 0 10px 30px rgba(0,0,0,.045);
+    }
+
+    .summary-count {
+        font-weight: 800;
+        color: #252b32;
+    }
+
+    .summary-note {
+        color: #7a818b;
+        font-size: .86rem;
+    }
+
+    .my-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(285px, 1fr));
+        gap: 22px;
+    }
+
+    .listing-card {
+        width: 100%;
+        max-width: 430px;
+        overflow: hidden;
+        border-radius: 23px;
+        background: linear-gradient(145deg, #fbfcff, #edf1f5);
+        box-shadow: 0 12px 35px rgba(35,50,70,.12);
+        transition: transform .24s ease, box-shadow .24s ease;
+    }
+
+    .listing-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 18px 42px rgba(35,50,70,.17);
+    }
+
+    .listing-media {
+        height: 215px;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,.35);
+    }
+
+    .listing-photo {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 12px;
+    }
+
+    .brand-showcase {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .brand-name {
+        font-size: 1.9rem;
+        font-weight: 900;
+        letter-spacing: -.7px;
+    }
+
+    .brand-model {
+        max-width: 90%;
+        color: #7b828b;
+        font-size: .82rem;
+        font-weight: 650;
+    }
+
+    .category-badge, .status-badge {
+        position: absolute;
+        top: 13px;
+        z-index: 3;
+        padding: 6px 10px;
+        border-radius: 999px;
+        backdrop-filter: blur(10px);
+        font-size: .67rem;
+        font-weight: 780;
+        text-transform: uppercase;
+        letter-spacing: .35px;
+    }
+
+    .category-badge {
+        left: 13px;
+        background: rgba(255,255,255,.84);
+        color: #343a40;
+    }
+
+    .status-badge {
+        right: 13px;
+        background: rgba(25,33,42,.82);
+        color: #fff;
+    }
+
+    .listing-body {
+        min-height: 270px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .listing-title {
+        margin-bottom: 5px;
+        font-size: 1.18rem;
+        font-weight: 800;
+        letter-spacing: -.35px;
+    }
+
+    .listing-subtitle {
+        margin-bottom: 18px;
+        color: #777f89;
+        font-size: .82rem;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 7px 0;
+        border-bottom: 1px solid rgba(120,120,120,.12);
+    }
+
+    .info-label {
+        color: #7c838c;
+        font-size: .78rem;
+    }
+
+    .info-value {
+        font-size: .83rem;
+        font-weight: 700;
+    }
+
+    .listing-price {
+        margin-top: 15px;
+        font-size: 1.2rem;
+        font-weight: 850;
+        letter-spacing: -.4px;
+    }
+
+    .listing-price span {
+        font-size: .65em;
+        font-weight: 650;
+    }
+
+    .card-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 9px;
+        margin-top: auto;
+        padding-top: 17px;
+    }
+
+    .details-button {
+        padding: 10px 12px;
+        border: 1px solid rgba(30,35,40,.30);
+        border-radius: 11px;
+        color: #252b32;
+        text-align: center;
+        text-decoration: none;
+        font-weight: 700;
+        transition: .18s ease;
+    }
+
+    .details-button:hover {
+        background: #202831;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .empty-state {
+        padding: 75px 25px;
+        border-radius: 24px;
+        text-align: center;
+        background: rgba(255,255,255,.86);
+        box-shadow: 0 14px 40px rgba(0,0,0,.05);
+    }
+
+    .empty-state h2 {
+        margin-bottom: 8px;
+        font-weight: 850;
+        letter-spacing: -.5px;
+    }
+
+    .empty-state p {
+        margin-bottom: 22px;
+        color: #777f89;
+    }
+
+    @@media (min-width: 1500px) {
+        .my-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    }
+
+    @@media (max-width: 650px) {
+        .my-shell { width: min(calc(100% - 30px), 1550px); }
+        .my-header { flex-direction: column; align-items: stretch; }
+        .create-button { text-align: center; }
+        .summary-panel { align-items: flex-start; flex-direction: column; }
+        .my-grid { grid-template-columns: 1fr; }
+        .listing-card { max-width: none; }
+    }
+</style>
+
+<div class="my-shell">
+    @await Component.InvokeAsync("Workspace")
+    <div class="my-header">
+        <div>
+            <h1 class="my-title">My Listings</h1>
+            <p class="my-subtitle">Manage the devices you have listed on Nexora.</p>
+        </div>
+
+        <a asp-action="Create" class="create-button">+ Create Listing</a>
+    </div>
+
+    @if (TempData["ListingAvailabilityNotice"] is string notice) { <div class="nx996-notice" role="status">@notice</div> }
+    @if (listings.Any())
+    {
+        <div class="summary-panel">
+            <div class="summary-count">@listings.Count listing@(listings.Count == 1 ? "" : "s")</div>
+            <div class="nx996-counts"><span>@(listings.Count(x => x.Status == "Available")) available</span><span>@(listings.Count(x => x.Status == "Sold")) sold out</span></div>
+        </div>
+
+        <div class="my-grid">
+            @foreach (var listing in listings)
+            {
+                var primaryPhoto = listing.Photos?
+                    .OrderByDescending(p => p.IsPrimary)
+                    .ThenBy(p => p.DisplayOrder)
+                    .FirstOrDefault();
+
+                <article class="listing-card">
+                    <div class="listing-media">
+                        <span class="category-badge">@listing.Category</span>
+                        <span class="status-badge" data-sale-status="@listing.Status">@(listing.Status == "Sold" ? "Sold out" : listing.Status)</span><span class="nx993-visibility">@(listing.Audience == 0 ? "Public" : listing.Audience == 1 ? "Friends only" : "Only me")</span>
+
+                        @if (primaryPhoto != null)
+                        {
+                            <img src="@primaryPhoto.FilePath"
+                                 alt="@listing.Title"
+                                 class="listing-photo" />
+                        }
+                        else
+                        {
+                            <div class="brand-showcase">
+                                <div class="brand-name">@listing.Brand</div>
+                                <div class="brand-model">@listing.Model</div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="listing-body">
+                        <div class="listing-title">@listing.Title</div>
+                        <div class="listing-subtitle">@listing.Brand · @listing.Model</div>
+
+                        <div class="info-row">
+                            <span class="info-label">Condition</span>
+                            <span class="info-value">@listing.Condition</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span class="info-label">Listed</span>
+                            <span class="info-value">@listing.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</span>
+                        </div>
+
+                        <div class="listing-price">
+                            @listing.ExpectedPrice.ToString("N0") <span>MMK</span>
+                        </div>
+
+                        <div class="r6-interest-count">♡ @(interestCounts.GetValueOrDefault(listing.Id)) interested</div>
+                        <div class="card-actions">
+                            @if (listing.Status is "Available" or "Sold") {
+                                <form asp-action="SetAvailability" asp-route-id="@listing.Id" method="post" class="nx996-status-form">
+                                    <input type="hidden" name="source" value="listings"/>
+                                    <input type="hidden" name="expectedStatus" value="@listing.Status"/>
+                                    <button type="submit" name="status" value="@(listing.Status == "Sold" ? "Available" : "Sold")" class="nx996-status-button" onclick="return confirm(this.value === 'Sold' ? 'Mark this listing sold out? Pending offers will close.' : 'Make this listing available again?')">@(listing.Status == "Sold" ? "Mark available" : "Mark sold out")</button>
+                                </form>
+                            }
+                            <a asp-action="Edit" asp-route-id="@listing.Id" class="mp-btn mp-btn-dark">Edit listing</a>
+                            <a asp-area="" asp-controller="DeviceListings" asp-action="Details"
+                               asp-route-id="@listing.Id"
+                               class="details-button">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <h2>No listings yet</h2>
+            <p>Your account has not posted any devices yet.</p>
+            <a asp-action="Create" class="create-button">Create Your First Listing</a>
+        </div>
+    }
+</div>

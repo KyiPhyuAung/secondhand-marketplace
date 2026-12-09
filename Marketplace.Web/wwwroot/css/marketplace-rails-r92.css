@@ -1,0 +1,25 @@
+/* Studio R9.2 — bounded, direction-aware desktop rails. R9.1 responsive layout remains intact. */
+@media (pointer:fine) and (min-width:960px) {
+ body.mp-body.mp-studio :is(.studio-home-left,.mp-filter-rail) {
+  position:sticky!important; top:var(--r92-top,18px)!important; align-self:start;
+ }
+ body.mp-body.mp-studio :is(.studio-home-left,.mp-filter-rail,.studio-home-right,.mp-browse-rail,.mp-detail-left,.mp-detail-right)[data-r92-state] {
+  transition:box-shadow .26s ease,border-color .26s ease,border-radius .26s ease;
+ }
+ body.mp-body.mp-studio [data-r92-state="following"] {
+  border-color:var(--r6-blue); box-shadow:0 12px 32px var(--r6-shadow),0 0 0 1px var(--r6-line);
+ }
+ body.mp-body.mp-studio [data-r92-state="docked"] {
+  border-color:var(--r6-line); box-shadow:0 4px 16px var(--r6-shadow);border-radius:var(--rail-radius) var(--rail-radius) 14px 14px;
+ }
+}
+@media (pointer:fine) and (min-width:960px) {
+ body.mp-body.mp-studio .mp-detail-right {position:sticky!important;top:var(--r92-top,18px)!important;align-self:start;}
+}
+@media (pointer:fine) and (min-width:1440px) {
+ body.mp-body.mp-studio :is(.studio-home-right,.mp-browse-rail,.mp-detail-left) {position:sticky!important;top:var(--r92-top,18px)!important;align-self:start;}
+}
+/* A single page scrollbar; do not cap rail height, change layout tracks or animate position. */
+@media (prefers-reduced-motion:reduce) {
+ body.mp-body.mp-studio [data-r92-state] {transition:none!important;}
+}

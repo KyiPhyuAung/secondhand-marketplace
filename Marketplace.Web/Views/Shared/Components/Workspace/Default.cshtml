@@ -1,0 +1,12 @@
+<section class="r6-workspace" aria-label="Your marketplace activity">
+    <span class="studio-kicker">PERSONAL WORKSPACE</span>
+    <h2>Your activity</h2>
+    @if (ViewBag.SignedIn == true) {
+        <div class="r6-stat-grid"><div><strong>@ViewBag.Posts</strong><small>Listings posted</small></div><div><strong>@ViewBag.Available</strong><small>Available</small></div><div><strong>@ViewBag.Received</strong><small>Interests received</small></div><div><strong>@ViewBag.Saved</strong><small>Saved devices</small></div></div>
+        <a class="r6-workspace-link nx-insights-link" asp-area="" asp-controller="Insights" asp-action="Index">Open seller insights →</a>
+        <a class="r6-workspace-link" asp-area="" asp-controller="Profile" asp-action="Index">Profile &amp; appearance →</a>
+        <a class="r6-workspace-link" asp-area="" asp-controller="DeviceListings" asp-action="MyListings">Manage listings →</a>
+        <a class="r6-workspace-link" asp-area="" asp-controller="DeviceListings" asp-action="InterestedListings">Interested devices →</a>
+        <a class="r6-workspace-link" asp-area="" asp-controller="Connect" asp-action="Index">Messages &amp; offers →</a>
+    } else { <p>Sign in to manage listings and save devices you like.</p><a class="mp-btn mp-btn-dark" asp-area="Identity" asp-page="/Account/Login">Sign in</a> }
+</section>

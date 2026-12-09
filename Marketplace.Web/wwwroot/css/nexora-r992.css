@@ -1,0 +1,7 @@
+/* R9.9.2 group filters and interest-specific count pill. Keep the R9.9.1 anchored panel. */
+.nx991-note-filters{flex-wrap:wrap;gap:4px}
+.nx991-note-filters button{padding:6px 10px;min-height:32px;font-size:.78rem}
+#r95-notification-list .r95-note-copy{min-width:0;overflow-wrap:anywhere}
+#r95-notification-list .r95-note-copy .nx-interest-count{color:var(--n-muted);font-weight:650}
+#r95-toasts .nx-toast[data-kind="Interest"] .nx-toast-title{display:block;overflow-wrap:anywhere}
+@media(max-width:380px){.nx991-note-filters button{padding-inline:7px;font-size:.73rem}}

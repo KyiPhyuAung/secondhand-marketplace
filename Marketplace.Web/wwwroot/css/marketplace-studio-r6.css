@@ -1,0 +1,60 @@
+:root{color-scheme:light;--r6-bg:#dce6f5;--r6-surface:#f3f7fd;--r6-card:#e7eef9;--r6-ink:#172b49;--r6-muted:#516784;--r6-line:#b9cce6;--r6-blue:#2455bf;--r6-glow:#b8cef5;--r6-shadow:#1a3a6a1a;--r6-hero:#e8f0fd;--r6-hero-end:#b7cff6}
+:root[data-theme=dark]{color-scheme:dark;--r6-bg:#0c1525;--r6-surface:#152238;--r6-card:#1c2d47;--r6-ink:#e8f0ff;--r6-muted:#b0c0dc;--r6-line:#385071;--r6-blue:#a0bcff;--r6-glow:#244b8e;--r6-shadow:#0005;--r6-hero:#16233c;--r6-hero-end:#254b82}
+html body.mp-body.mp-studio,html body.mp-body.mp-studio:has(.details-page){--mp-ink:var(--r6-ink);--mp-muted:var(--r6-muted);--mp-line:var(--r6-line);--mp-paper:var(--r6-bg);--mp-accent:var(--r6-blue);--bs-body-color:var(--r6-ink);--bs-body-bg:var(--r6-surface);--bs-secondary-color:var(--r6-muted);--bs-border-color:var(--r6-line);color:var(--r6-ink);background:radial-gradient(ellipse at 7% 5%,var(--r6-glow),transparent 55%),url('../art/r6/ambient.svg') center/350px auto repeat,var(--r6-bg)!important;transition:background-color .25s,color .25s}
+html body.mp-body.mp-studio :is(.mp-header,.mp-footer){background:var(--r6-surface);color:var(--r6-ink);border-color:var(--r6-line);box-shadow:0 6px 24px var(--r6-shadow)}
+html body.mp-body.mp-studio :is(.mp-brand,.mp-nav .nav-link,.mp-account-name){color:var(--r6-ink)!important}
+html body.mp-body.mp-studio .mp-nav .nav-link:hover{background:var(--r6-card);color:var(--r6-blue)!important}
+html body.mp-body.mp-studio .mp-mark{background:#2455bf;color:white}
+.r6-theme-toggle{border:1px solid var(--r6-line);border-radius:999px;background:var(--r6-card);color:var(--r6-ink);font-weight:650;font-size:.79rem;white-space:nowrap;padding:8px 12px;transition:transform .2s,border-color .2s}
+.r6-theme-toggle:hover{transform:translateY(-2px);border-color:var(--r6-blue)}
+.r6-theme-toggle:focus-visible{outline:3px solid var(--r6-blue);outline-offset:3px}
+html body.mp-body.mp-studio :is(.studio-rail,.studio-product,.studio-empty,.mp-filter-rail,.mp-browse-rail,.marketplace-shell .search-panel,.marketplace-shell .results-bar,.mp-auth,.create-page .create-card,.my-shell .summary-panel,.my-shell .listing-card,.r6-surface,.empty-state){background:var(--r6-surface);color:var(--r6-ink);border-color:var(--r6-line);box-shadow:0 10px 30px var(--r6-shadow)}
+html body.mp-body.mp-studio :is(.studio-topline,.studio-rail p,.studio-category-links a,.studio-category-links a span:first-child,.studio-kicker,.studio-product-info small,.studio-placeholder,.studio-product-arrow,.studio-section-head a,.studio-product-info strong,.mp-release,.mp-auth-form a,.mp-auth-hint,.my-subtitle,.summary-note,.summary-count,.listing-subtitle,.info-label,.brand-model,.listing-price,.marketplace-subtitle,.results-count){color:var(--r6-muted)}
+html body.mp-body.mp-studio :is(.studio-category-links a,.studio-rail hr,.mp-browse-rail>a,.summary-panel){border-color:var(--r6-line)}
+html body.mp-body.mp-studio .studio-category-links a:hover{background:var(--r6-card);color:var(--r6-blue)}
+html body.mp-body.mp-studio :is(.studio-media,.my-shell .listing-media,.marketplace-shell .listing-media){background:radial-gradient(ellipse,var(--r6-surface),var(--r6-card))}
+html body.mp-body.mp-studio .studio-hero{background:radial-gradient(ellipse at 90% 35%,var(--r6-glow),transparent 58%),linear-gradient(125deg,var(--r6-hero),var(--r6-hero-end));border-color:var(--r6-line);color:var(--r6-ink);box-shadow:0 18px 45px var(--r6-shadow)}
+html body.mp-body.mp-studio .studio-hero h1{color:var(--r6-ink)}
+html body.mp-body.mp-studio .studio-hero :is(h1 span,.studio-kicker,.studio-hero-link){color:var(--r6-blue)}
+html body.mp-body.mp-studio .studio-hero p{color:var(--r6-muted)}
+.studio-hero-visual::before{content:'';position:absolute;inset:0;background:url('../art/r6/ambient.svg') center/240px auto repeat;opacity:.85;animation:r6-drift 15s ease-in-out infinite alternate;pointer-events:none}
+@keyframes r6-drift{to{transform:translate(8px,-10px)}}
+html body.mp-body.mp-studio .studio-search{background:var(--r6-surface);border:1px solid var(--r6-line)}
+html body.mp-body.mp-studio .studio-search input{color:var(--r6-ink)}
+html body.mp-body.mp-studio :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea,select,.form-control,.form-select){background-color:var(--r6-surface);color:var(--r6-ink);border-color:var(--r6-line)}
+html body.mp-body.mp-studio :is(input,textarea)::placeholder{color:var(--r6-muted);opacity:.85}
+html body.mp-body.mp-studio :is(.form-control,.form-select):focus{border-color:var(--r6-blue);box-shadow:0 0 0 3px var(--r6-glow)}
+html body.mp-body.mp-studio .marketplace-shell .listing-card{background:var(--r6-surface);color:var(--r6-ink);border-color:var(--r6-line)}
+html body.mp-body.mp-studio :is(.marketplace-shell,.my-shell) .listing-card :is(.listing-title,.listing-subtitle,.listing-price,.info-label,.info-value,.brand-name,.brand-model){color:var(--r6-ink)}
+html body.mp-body.mp-studio .marketplace-shell .filter-chip:not(.active){background:var(--r6-card);color:var(--r6-ink);border-color:var(--r6-line)}
+html body.mp-body.mp-studio .mp-auth-aside{background:radial-gradient(ellipse at 90% 80%,#5079c780,transparent 65%),url('../art/r6/ambient.svg') center/320px,linear-gradient(145deg,#101c32,#29466e)}
+html body.mp-body.mp-studio .details-page{--dt-page:var(--r6-bg);--dt-header:var(--r6-hero-end);--dt-ink:var(--r6-ink);--dt-muted:var(--r6-muted);--dt-panel:var(--r6-surface);--dt-card:var(--r6-card);--dt-line:var(--r6-line);--dt-accent:var(--r6-blue);--dt-badge:var(--r6-card);--dt-glow:var(--r6-glow);--r6-brand-art:url('../art/r6/ambient.svg')}
+html body.mp-body.mp-studio .details-page[data-brand*="asus" i]{--r6-brand-art:url('../art/r6/asus.svg')}
+html body.mp-body.mp-studio .details-page[data-brand*="lenovo" i]{--r6-brand-art:url('../art/r6/lenovo.svg')}
+html body.mp-body.mp-studio .details-page[data-brand*="apple" i]{--r6-brand-art:url('../art/r6/apple.svg')}
+html body.mp-body.mp-studio .details-page[data-brand*="msi" i]{--r6-brand-art:url('../art/r6/msi.svg')}
+html body.mp-body.mp-studio .details-page[data-brand*="acer" i]{--r6-brand-art:url('../art/r6/acer.svg')}
+html body.mp-body.mp-studio .details-page[data-brand*="dell" i]{--r6-brand-art:url('../art/r6/dell.svg')}
+html body.mp-body.mp-studio .details-page[data-brand="HP" i]{--r6-brand-art:url('../art/r6/hp.svg')}
+html body.mp-body.mp-studio .details-page[data-brand*="samsung" i]{--r6-brand-art:url('../art/r6/samsung.svg')}
+html body.mp-body.mp-studio .details-page::before{background:radial-gradient(ellipse at 88% 8%,var(--dt-glow),transparent 46%),var(--r6-brand-art) right top/330px repeat,var(--dt-page);opacity:.88}
+html body.mp-body.mp-studio .details-page .details-header::before{background:var(--r6-brand-art) right center/260px auto repeat,var(--dt-art) right center/440px auto repeat;opacity:.75}
+html body.mp-body.mp-studio .details-page .device-title{color:var(--r6-ink)}
+html body.mp-body.mp-studio .details-page .status-badge{background:var(--r6-surface);color:var(--r6-blue)}
+.r6-workspace,.r6-listing-insight{padding:0;min-width:0;color:var(--r6-ink)}
+.r6-listing-insight{border-top:1px solid var(--r6-line);margin-top:14px;padding-top:14px}
+.r6-listing-insight h2,.r6-workspace h2{font-size:1rem;margin-bottom:10px}
+.r6-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.r6-stat-grid>div{border:1px solid var(--r6-line);border-radius:10px;padding:9px 7px;background:var(--r6-card);min-width:0;transition:transform .2s,border-color .2s}
+.r6-stat-grid>div:hover{transform:translateY(-2px);border-color:var(--r6-blue)}
+.r6-stat-grid strong{display:block;font-size:1.25rem;line-height:1.2;color:var(--r6-blue);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.r6-stat-grid small,.r6-listing-insight>small{display:block;font-size:.68rem;color:var(--r6-muted);line-height:1.3;margin-top:4px}
+.r6-workspace-link{display:block;font-size:.78rem;color:var(--r6-blue);padding:7px 0;text-decoration:none;font-weight:650}
+.r6-workspace-link:hover{text-decoration:underline}
+.r6-listing-insight .mp-btn{display:block;width:100%;text-align:center;white-space:normal;font-size:.83rem;margin:8px 0}
+.r6-interest[aria-pressed=true]{background:var(--r6-blue)!important;color:var(--r6-bg)!important}
+.r6-edit{max-width:820px;margin:28px auto;padding:clamp(16px,3vw,34px);border:1px solid var(--r6-line);border-radius:20px;animation:studio-in .4s ease both}
+.r6-edit h1{margin:12px 0}.r6-edit p{color:var(--r6-muted)}.r6-edit a{color:var(--r6-blue)}
+.r6-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}.r6-edit label{font-weight:650;margin-bottom:5px}.r6-actions{display:flex;align-items:center;gap:15px;margin-top:20px}.r6-saved{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--r6-line)}.r6-saved p{margin:4px 0}.r6-interest-count{color:var(--r6-blue);font-weight:650;margin:10px 0}.my-shell>.r6-workspace{border:1px solid var(--r6-line);border-radius:16px;background:var(--r6-surface);padding:16px;margin-bottom:16px}.my-shell>.r6-workspace .r6-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:720px){.r6-edit-grid{grid-template-columns:1fr}.my-shell>.r6-workspace .r6-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.r6-theme-toggle{margin-block:5px}}
+@media(prefers-reduced-motion:reduce){.studio-hero-visual::before,.r6-edit{animation:none!important}.r6-theme-toggle,.r6-stat-grid>div{transition:none!important}}

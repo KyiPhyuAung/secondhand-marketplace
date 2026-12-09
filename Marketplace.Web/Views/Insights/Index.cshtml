@@ -1,0 +1,32 @@
+@model Marketplace.Web.Models.InsightsViewModel
+@{ ViewData["Title"] = "Insights";
+    var metrics = new (string Label, int Value, string Hint)[] {
+        ("Active listings", Model.Available, $"{Model.TotalListings} total listings"), ("Sold out", Model.Sold, "Seller-marked, current status"), ("Current interests", Model.Interests, "Saved by other accounts"),
+        ("Buyer conversations", Model.Conversations, "All time"), ("Unread updates", Model.Unread, "Incoming, not unsent"),
+        ("Pending buyer offers", Model.PendingBuyerOffers, "Awaiting a response"), ("Price agreements", Model.Agreements, "Not completed sales") };
+    var peak = Math.Max(1, Model.Trend.SelectMany(x => new[] { x.Listings, x.Interests, x.Messages, x.Offers }).DefaultIfEmpty(0).Max());
+}
+<div class="nx-insights">
+    <header class="nx-insight-hero"><div><span class="studio-kicker">NEXORA / INSIGHTS</span><h1>Know your marketplace.</h1><p>Your seller activity, buyer interest and negotiations — in one private workspace.</p></div><a class="mp-btn mp-btn-dark" asp-controller="DeviceListings" asp-action="MyListings">Manage listings →</a></header>
+    <section aria-label="Current seller metrics" class="nx-metrics">
+        @foreach (var metric in metrics) { <article class="nx-metric"><span>@metric.Label</span><strong>@metric.Value.ToString("N0")</strong><small>@metric.Hint</small></article> }
+    </section>
+    <div class="nx-insight-grid">
+        <section class="nx-insight-panel" aria-labelledby="trend-heading"><div class="nx-insight-head"><div><span class="studio-kicker">ACTIVITY / UTC</span><h2 id="trend-heading">Activity over time</h2></div><nav class="nx-period" aria-label="Date range"><a asp-route-days="7" aria-current="@(Model.Days == 7 ? "page" : "false")">7 days</a><a asp-route-days="30" aria-current="@(Model.Days == 30 ? "page" : "false")">30 days</a></nav></div>
+            <div class="nx-trend-totals"><span>Listings <strong>@Model.Trend.Sum(x => x.Listings)</strong></span><span>Interests <strong>@Model.Trend.Sum(x => x.Interests)</strong></span><span>Messages <strong>@Model.Trend.Sum(x => x.Messages)</strong></span><span>Offers <strong>@Model.Trend.Sum(x => x.Offers)</strong></span></div>
+            <div class="nx-legend"><span>Listings</span><span>Interests</span><span>Messages</span><span>Offers</span></div>
+            <div class="nx-chart" role="img" aria-label="Daily activity; exact values in table below" style="--nx-days:@Model.Days">
+                @foreach (var day in Model.Trend) { <div class="nx-day" title="@day.Date.ToString("MMM dd"): @day.Listings listings, @day.Interests interests, @day.Messages messages, @day.Offers offers"><div class="nx-bars">
+                    @foreach (var val in new[]{day.Listings,day.Interests,day.Messages,day.Offers}) { <span style="height:@((val*100.0/peak).ToString("0.##",System.Globalization.CultureInfo.InvariantCulture))%"></span> }
+                    </div><small>@day.Date.ToString(Model.Days == 7 ? "ddd" : "dd")</small></div> }
+            </div>
+            <details class="nx-data"><summary>View daily numbers</summary><div class="nx-table-wrap"><table><thead><tr><th>Date (UTC)</th><th>Listings</th><th>Interests</th><th>Messages</th><th>Offers</th></tr></thead><tbody>@foreach(var day in Model.Trend){<tr><td>@day.Date.ToString("MMM dd")</td><td>@day.Listings</td><td>@day.Interests</td><td>@day.Messages</td><td>@day.Offers</td></tr>}</tbody></table></div></details>
+            <p class="nx-insight-note">Counts use records still present today. Removed interests and unsent messages are not historical events. Buyer offers include counteroffers from buyers. Dates use UTC.</p>
+        </section>
+        <aside class="nx-insight-panel nx-insights-rail" aria-label="Seller shortcuts"><span class="studio-kicker">WORKSPACE</span><h2>Make your next move</h2><a class="r6-workspace-link" asp-controller="Connect" asp-action="Index">Messages &amp; offers →</a><a class="r6-workspace-link" asp-controller="DeviceListings" asp-action="Create">Create listing →</a><a class="r6-workspace-link" asp-controller="DeviceListings" asp-action="InterestedListings">Saved devices (@Model.Saved) →</a><p class="nx-insight-note">Sold out counts listing statuses marked by you; it is not a verified transaction or revenue record. Reopening a listing changes the current count. Listing views and completed payments are not tracked. Demo records may be included.</p></aside>
+    </div>
+    <section class="nx-insight-panel" aria-labelledby="top-heading"><span class="studio-kicker">YOUR LISTINGS / ALL TIME</span><h2 id="top-heading">Most interested devices</h2>
+        @if (Model.Top.Count == 0) { <p>No listings yet. Create one to see your activity here.</p> }
+        else { <div class="nx-rank-list">@foreach (var item in Model.Top) { <article><div><a asp-controller="DeviceListings" asp-action="Details" asp-route-id="@item.Id">@item.Title</a><small>@(item.Status == "Sold" ? "Sold out" : item.Status)</small></div><div><strong>@item.Interests</strong><small>Interests</small></div><div><strong>@item.Offers</strong><small>Buyer offers</small></div></article> }</div> }
+    </section>
+</div>

@@ -1,0 +1,30 @@
+@model Marketplace.Web.Models.EditListingInput
+@{ ViewData["Title"] = "Edit listing"; }
+<section class="r6-edit r6-surface">
+    <a asp-action="MyListings">← My listings</a>
+    <h1>Edit listing</h1><p>Update your listing information. Existing photos, category and specifications are preserved.</p>
+    @if (TempData["ListingAvailabilityNotice"] is string notice) { <div class="nx996-notice" role="status">@notice</div> }
+    @if (ViewBag.ListingStatus is string current && (current == "Available" || current == "Sold")) {
+        <section class="nx996-edit-status" aria-label="Availability">
+            <div><strong>Availability</strong><p class="nx996-hint">Current: @(current == "Sold" ? "Sold out" : "Available"). Changes apply immediately; edit other fields below.</p></div>
+            <form asp-action="SetAvailability" asp-route-id="@ViewBag.ListingId" method="post" class="nx996-status-form">
+                <input type="hidden" name="source" value="edit"/><input type="hidden" name="expectedStatus" value="@current"/>
+                <button type="submit" name="status" value="@(current == "Sold" ? "Available" : "Sold")" class="nx996-status-button" onclick="return confirm(this.value === 'Sold' ? 'Mark sold out? Pending offers will close.' : 'Make this device available again?')">@(current == "Sold" ? "Mark available" : "Mark sold out")</button>
+            </form>
+        </section>
+    }
+    <form asp-action="Edit" asp-route-id="@ViewBag.ListingId" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="r6-edit-grid">
+        <div><label asp-for="Title"></label><input asp-for="Title" class="form-control"/><span asp-validation-for="Title" class="text-danger"></span></div>
+        <div><label asp-for="Brand"></label><input asp-for="Brand" class="form-control"/><span asp-validation-for="Brand" class="text-danger"></span></div>
+        <div><label asp-for="Model"></label><input asp-for="Model" class="form-control"/><span asp-validation-for="Model" class="text-danger"></span></div>
+        <div><label asp-for="Condition"></label><input asp-for="Condition" class="form-control"/><span asp-validation-for="Condition" class="text-danger"></span></div>
+        <div><label asp-for="ExpectedPrice">Price (MMK)</label><input asp-for="ExpectedPrice" class="form-control" type="number" min="1" step="0.01"/><span asp-validation-for="ExpectedPrice" class="text-danger"></span></div>
+        </div>
+        <label asp-for="Description"></label><textarea asp-for="Description" class="form-control" rows="6"></textarea><span asp-validation-for="Description" class="text-danger"></span>
+        <div class="mb-3 nx993-audience"><label asp-for="Audience" class="form-label">Who can see this listing?</label><select asp-for="Audience" class="form-select"><option value="0">Public — anyone</option><option value="1">Friends only</option><option value="2">Only me — private</option></select><span asp-validation-for="Audience" class="text-danger"></span><small>Previous chat history and copies already shared are not deleted.</small></div>
+        <div class="r6-actions"><button type="submit" class="mp-btn mp-btn-dark">Save changes</button><a asp-action="Details" asp-route-id="@ViewBag.ListingId">Cancel</a></div>
+    </form>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,64 @@
+@model Marketplace.Web.Models.StudioProfileView
+@using Marketplace.Web.Models
+@inject Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> ConnectUsers
+@{ var connectUser = await ConnectUsers.GetUserAsync(User); }
+@{ ViewData["Title"] = "Your studio"; var initial = string.IsNullOrWhiteSpace(Model.Name) ? "M" : Model.Name.Substring(0,1).ToUpperInvariant(); }
+<div class="r7-profile" data-page-release="studio-profile-r7">
+    <header class="r7-profile-hero">
+        <div><div class="r7-eyebrow">NEXORA / PERSONAL STUDIO</div><h1>Your space.<br/><span>Your style.</span></h1><p>Make Nexora feel like yours. Manage your identity, appearance and account security.</p></div>
+        <div class="r7-orbit" aria-hidden="true"><i></i><i></i><i></i><span>07</span></div>
+        <div class="r7-profile-identity"><span class="r7-avatar">
+            @if (Model.HasAvatar) { <img src="@Url.Action("Avatar", "Profile")" alt="Your profile photo" /> }
+            else { <span aria-hidden="true">@initial</span> }
+        </span><div><strong>@(string.IsNullOrWhiteSpace(Model.Name) ? "Your profile" : Model.Name)</strong><small>@Model.Email</small></div></div>
+    </header>
+    @if (TempData["ProfileSuccess"] is string ok) { <div class="r7-notice" role="status">@ok</div> }
+    @if (TempData["ProfileError"] is string error) { <div class="r7-notice r7-notice-error" role="alert">@error</div> }
+    <div class="r7-profile-grid">
+        <aside class="r7-profile-rail">
+            <section class="r7-panel"><span class="r7-eyebrow">ACCOUNT</span><h2>Profile settings</h2><nav aria-label="Profile sections"><a href="#appearance">01 / Appearance</a><a href="#identity">02 / Identity</a><a href="#security">03 / Security</a></nav></section>
+            <section class="r7-panel"><span class="r7-eyebrow">WORKSPACE</span>@await Component.InvokeAsync("Workspace")</section>
+        </aside>
+        <div class="r7-profile-content">
+            <section class="r7-panel r7-appearance" id="appearance">
+                <div class="r7-section-head"><div><span class="r7-eyebrow">01 / APPEARANCE</span><h2>Color collection</h2><p>Choose a palette. Changes are saved automatically to your account.</p></div><span class="r7-counter">15 palettes</span></div>
+                <div class="r7-mode-controls"><span>Display mode <small>Saved on this browser</small></span><div><button type="button" data-r7-mode="light" aria-pressed="false">☀ Studio Light</button><button type="button" data-r7-mode="dark" aria-pressed="false">☾ Studio Night</button></div></div>
+                <form method="post" asp-controller="Profile" asp-action="UpdatePalette" id="r7-palette-form">
+                    <fieldset><legend class="visually-hidden">Choose a color theme</legend><div class="r7-palette-grid">
+                    @foreach (var palette in StudioPersonalization.Palettes)
+                    {
+                        <label class="r7-palette" data-swatch="@palette.Id">
+                            <input type="radio" name="palette" value="@palette.Id" checked="@(palette.Id == Model.Palette)" />
+                            <span class="r7-palette-art" aria-hidden="true"><i></i><i></i><i></i><b>✓</b></span>
+                            <span class="r7-palette-copy"><strong>@palette.Name</strong><small>@palette.Description</small></span>
+                        </label>
+                    }
+                    </div></fieldset>
+                    <div class="r7-savebar"><span id="r7-preview-status" aria-live="polite">Your saved palette is active.</span><div><button type="button" class="r7-secondary" id="r7-reset-preview">Reset to Studio Blue</button><noscript><button type="submit" class="mp-btn mp-btn-dark">Save theme</button></noscript></div></div>
+                </form>
+            </section>
+            <section class="r7-panel" id="identity">
+                <div class="r7-section-head"><div><span class="r7-eyebrow">02 / IDENTITY</span><h2>Make it personal</h2><p>Your display name and profile photo.</p></div></div>
+                <div class="r7-identity-grid">
+                    <form method="post" asp-controller="Profile" asp-action="UpdateName" class="r7-form"><label for="displayName">Display name</label><input id="displayName" name="displayName" value="@Model.Name" required maxlength="80" autocomplete="nickname" class="form-control" /><label for="email">Sign-in email</label><input id="email" value="@Model.Email" readonly class="form-control" /><small>Email stays unchanged.</small><button class="mp-btn mp-btn-dark" type="submit">Save name</button></form>
+                    <div class="r7-photo-box"><div class="r7-avatar r7-photo-preview" id="r7-photo-preview">
+                        @if (Model.HasAvatar) { <img src="@Url.Action("Avatar", "Profile")" alt="Current photo" /> } else { <span>@initial</span> }
+                    </div><form method="post" asp-controller="Profile" asp-action="UploadAvatar" enctype="multipart/form-data" class="r7-form"><label for="avatar">Profile photo</label><input class="form-control" type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp" required /><small id="r7-photo-hint">JPG, PNG or WebP · max 3 MB</small><button class="mp-btn mp-btn-dark" type="submit">Upload photo</button></form>
+                    @if (Model.HasAvatar) { <form method="post" asp-controller="Profile" asp-action="RemoveAvatar"><button class="r7-secondary" type="submit">Remove photo</button></form> }
+                    </div>
+                </div>
+            </section>
+            <section class="r7-panel" id="contact-privacy"><div class="r7-section-head"><div><span class="r7-eyebrow">CONTACT PRIVACY</span><h2>Chat identity</h2><p>Your display name is shown to your chat partners. Your sign-in email is private unless you opt in.</p></div></div><form method="post" asp-controller="Connect" asp-action="ShareEmail" class="r7-form"><label><input type="checkbox" name="share" value="true" checked="@(connectUser?.ShareConnectEmail == true)" /> Share my sign-in email with private chat partners</label><small>Turning this off hides your email from future views, but cannot remove information already seen.</small><button type="submit" class="mp-btn mp-btn-dark">Save contact privacy</button></form></section>
+            <section class="r7-panel" id="security"><div class="r7-section-head"><div><span class="r7-eyebrow">03 / SECURITY</span><h2>Change password</h2><p>Confirm your current password before choosing a new one.</p></div></div>
+                @if (Model.HasPassword) {
+                    <form method="post" asp-controller="Profile" asp-action="ChangePassword" class="r7-form r7-password-form">
+                        <label for="currentPassword">Current password</label><input type="password" id="currentPassword" name="currentPassword" required maxlength="256" autocomplete="current-password" class="form-control" />
+                        <label for="newPassword">New password</label><input type="password" id="newPassword" name="newPassword" required maxlength="256" minlength="6" autocomplete="new-password" class="form-control" />
+                        <label for="confirmPassword">Confirm new password</label><input type="password" id="confirmPassword" name="confirmPassword" required maxlength="256" autocomplete="new-password" class="form-control" />
+                        <small>At least six characters, including a lowercase letter and a digit. Use a longer unique password for better security.</small><button type="submit" class="mp-btn mp-btn-dark">Change password</button>
+                    </form>
+                } else { <p>This account has no local password.</p> }
+            </section>
+        </div>
+    </div>
+</div>

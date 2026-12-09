@@ -1,0 +1,3 @@
+@model IEnumerable<Marketplace.Web.Models.NexoraReport>
+@{ ViewData["Title"]="Safety reports"; }
+<section class="nx993-page nx99-panel"><h1>Submitted reports</h1><p>Admin-only manual review. No automatic enforcement.</p>@foreach(var r in Model){<article class="nx99-panel"><h3>Report #@r.Id · @r.Reason</h3><p>@r.CreatedAt.ToString("O")</p><p>Reporter: @r.ReporterId · Reported: <a asp-controller="People" asp-action="Member" asp-route-id="@r.ReportedId">@r.ReportedId</a></p><p>@r.Details</p></article>}</section>

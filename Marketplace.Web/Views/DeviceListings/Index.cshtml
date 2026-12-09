@@ -1,7 +1,7 @@
 @model IEnumerable<Marketplace.Web.Models.DeviceListing>
 
 @{
-    ViewData["Title"] = "Marketplace";
+    ViewData["Title"] = "Explore";
 
     string? currentSearch =
         ViewBag.Search as string;
@@ -1065,18 +1065,18 @@
 
 
     #marketplaceResults {
-        transition: opacity 0.16s ease;
+        transition: opacity .28s cubic-bezier(.22,.61,.36,1);
     }
 
     #marketplaceResults.results-loading {
-        opacity: 0.45;
+        opacity: 0.82;
         pointer-events: none;
     }
 
 </style>
 
 
-<div class="marketplace-shell">
+<div class="marketplace-shell" data-page-release="studio-browse-r6">
 
 
     <!-- =========================
@@ -1088,7 +1088,7 @@
         <div>
 
             <h1 class="marketplace-title">
-                Marketplace
+                Explore Nexora
             </h1>
 
             <p class="marketplace-subtitle">
@@ -1112,12 +1112,15 @@
          SEARCH PANEL
          ========================= -->
 
-    <div class="search-panel">
+    <div class="mp-browse-grid search-panel">
+        <div class="mp-browse-search">
 
 
-        <form asp-action="Index"
+        <form asp-action="Index" asp-fragment="marketplaceResults"
               method="get"
               id="marketSearchForm">
+            <input type="hidden" name="minPrice" value="@ViewBag.MinPrice" />
+            <input type="hidden" name="maxPrice" value="@ViewBag.MaxPrice" />
 
             <input type="hidden"
                    name="brand"
@@ -1161,6 +1164,24 @@
             </div>
 
         </form>
+        </div>
+        <aside class="mp-filter-rail" aria-label="Browse filters">
+            <h2>Filters</h2>
+            <form id="mpPriceForm" asp-action="Index" asp-fragment="marketplaceResults" method="get">
+                <input type="hidden" name="search" value="@currentSearch" />
+                <input type="hidden" name="brand" value="@currentBrand" />
+                <input type="hidden" name="category" value="@currentCategory" />
+                <input type="hidden" name="sort" value="@currentSort" />
+                <div class="studio-price-slider" data-price-slider data-ceiling="@((ViewBag.PriceCeiling is decimal ceiling) ? ceiling.ToString(System.Globalization.CultureInfo.InvariantCulture) : "20000000")">
+                    <div class="studio-price-fallback"><label for="mpMinPrice">Price (MMK)</label>
+                <input id="mpMinPrice" name="minPrice" type="number" min="0" step="1" placeholder="Minimum" value="@((ViewBag.MinPrice as decimal?)?.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
+                <label class="visually-hidden" for="mpMaxPrice">Maximum price</label>
+                <input id="mpMaxPrice" name="maxPrice" type="number" min="0" step="1" placeholder="Maximum" value="@((ViewBag.MaxPrice as decimal?)?.ToString(System.Globalization.CultureInfo.InvariantCulture))" /></div>
+                </div>
+                <button type="submit" class="mp-btn mp-btn-dark">Apply price</button>
+                <button type="button" id="mpClearPrice" class="mp-clear-price">Clear price</button>
+                <p id="mpPriceError" role="alert" hidden>Maximum must be at least minimum.</p>
+            </form>
 
 
         <!-- =========================
@@ -1182,10 +1203,10 @@
 
                 <div class="chip-container">
 
-                    <a asp-action="Index"
+                    <a asp-action="Index" asp-fragment="marketplaceResults"
                        asp-route-search="@currentSearch"
-                       asp-route-category="@currentCategory"
                        asp-route-sort="@currentSort"
+                       asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice"
                        data-filter="brand"
                        data-value=""
                        class="filter-chip @(string.IsNullOrWhiteSpace(currentBrand) ? "active" : "")">
@@ -1200,11 +1221,11 @@
                         in availableBrands
                     )
                     {
-                        <a asp-action="Index"
+                        <a asp-action="Index" asp-fragment="marketplaceResults"
                            asp-route-search="@currentSearch"
                            asp-route-brand="@brand"
-                           asp-route-category="@currentCategory"
                            asp-route-sort="@currentSort"
+                       asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice"
                            data-filter="brand"
                            data-value="@brand"
                            class="filter-chip @(currentBrand == brand ? "active" : "")">
@@ -1237,10 +1258,10 @@
 
             <div class="chip-container">
 
-                <a asp-action="Index"
+                <a asp-action="Index" asp-fragment="marketplaceResults"
                    asp-route-search="@currentSearch"
-                   asp-route-brand="@currentBrand"
                    asp-route-sort="@currentSort"
+                       asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice"
                    data-filter="category"
                    data-value=""
                    class="filter-chip @(string.IsNullOrWhiteSpace(currentCategory) ? "active" : "")">
@@ -1255,11 +1276,11 @@
                     in categories
                 )
                 {
-                    <a asp-action="Index"
+                    <a asp-action="Index" asp-fragment="marketplaceResults"
                        asp-route-search="@currentSearch"
-                       asp-route-brand="@currentBrand"
                        asp-route-category="@category"
                        asp-route-sort="@currentSort"
+                       asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice"
                        data-filter="category"
                        data-value="@category"
                        class="filter-chip @(currentCategory == category ? "active" : "")">
@@ -1273,11 +1294,22 @@
 
         </div>
 
-    </div>
-
-
-    <div id="marketplaceResults">
-        <partial name="_ListingResults" model="Model" />
+        </aside>
+        <div id="marketplaceResults" tabindex="-1" role="region" aria-label="Device search results">
+            <partial name="_ListingResults" model="Model" />
+        </div>
+        <aside class="mp-browse-rail" aria-label="Browse shortcuts">
+            @await Component.InvokeAsync("Workspace")
+            <hr />
+            <h2>Quick browse</h2>
+            <a asp-action="Index" asp-fragment="marketplaceResults" asp-route-sort="newest">Recently added <span>↗</span></a>
+            <a asp-action="Index" asp-fragment="marketplaceResults" asp-route-sort="price-low">Lowest price first <span>↗</span></a>
+            <a asp-action="Index" asp-fragment="marketplaceResults" asp-route-category="Gaming Laptop">Gaming laptops <span>↗</span></a>
+            <a asp-action="Index" asp-fragment="marketplaceResults" asp-route-category="MacBook">MacBooks <span>↗</span></a>
+            <hr />
+            <h3>Have a device to sell?</h3>
+            <a class="mp-btn mp-btn-dark" asp-action="Create">Create listing</a>
+        </aside>
     </div>
 
 </div>
@@ -1290,11 +1322,16 @@
     const resultsContainer = document.getElementById("marketplaceResults");
     const searchPanel = document.querySelector(".search-panel");
 
+    const priceForm = document.getElementById("mpPriceForm");
+    const minInput = document.getElementById("mpMinPrice");
+    const maxInput = document.getElementById("mpMaxPrice");
+    const priceError = document.getElementById("mpPriceError");
     let searchTimer;
     let activeRequest;
+    let pendingParams = new URLSearchParams(window.location.search);
 
     function buildUrl(overrides = {}) {
-        const params = new URLSearchParams(window.location.search);
+        const params = pendingParams;
 
         const search = overrides.search !== undefined
             ? overrides.search
@@ -1319,22 +1356,30 @@
         if (category) next.set("category", category);
         if (sort && sort !== "newest") next.set("sort", sort);
 
+        for (const key of ["minPrice", "maxPrice"]) {
+            const value = overrides[key] !== undefined ? overrides[key] : params.get(key);
+            if (value !== null && value !== "") next.set(key, value);
+        }
         return next;
     }
 
-    async function loadResults(params, updateHistory = true) {
+    async function loadResults(params, updateHistory = true, prioritize = false) {
         if (activeRequest) {
             activeRequest.abort();
         }
 
-        activeRequest = new AbortController();
-        resultsContainer.classList.add("results-loading");
+        const request = new AbortController();
+        activeRequest = request;
+        pendingParams = new URLSearchParams(params);
+        syncFilterChips(params);
+        const loadingTimer = setTimeout(() => { if (activeRequest === request) resultsContainer.classList.add("results-loading"); }, 160);
+        resultsContainer.setAttribute("aria-busy", "true");
 
         try {
             const response = await fetch(
                 `@Url.Action("SearchResults", "DeviceListings")?${params.toString()}`,
                 {
-                    signal: activeRequest.signal,
+                    signal: request.signal,
                     headers: { "X-Requested-With": "XMLHttpRequest" }
                 }
             );
@@ -1343,7 +1388,9 @@
                 throw new Error(`Search failed: ${response.status}`);
             }
 
-            resultsContainer.innerHTML = await response.text();
+            const html = await response.text();
+            if (activeRequest !== request) return;
+            resultsContainer.innerHTML = html;
 
             if (updateHistory) {
                 const query = params.toString();
@@ -1355,14 +1402,17 @@
             }
 
             syncFilterChips(params);
+            if (prioritize) window.marketplaceR93ShowResults?.();
         }
         catch (error) {
-            if (error.name !== "AbortError") {
+            if (activeRequest === request && error.name !== "AbortError") {
                 console.error(error);
+                window.location.assign(window.location.pathname + (params.toString() ? "?" + params.toString() : "") + (prioritize ? "#marketplaceResults" : ""));
             }
         }
         finally {
-            resultsContainer.classList.remove("results-loading");
+            clearTimeout(loadingTimer);
+            if (activeRequest === request) { resultsContainer.classList.remove("results-loading"); resultsContainer.removeAttribute("aria-busy"); }
         }
     }
 
@@ -1370,6 +1420,12 @@
         const brand = params.get("brand") || "";
         const category = params.get("category") || "";
 
+        for (const form of [searchForm, priceForm]) {
+            for (const key of ["brand", "category", "sort"]) {
+                const field = form.querySelector(`[name="${key}"]`);
+                if (field) field.value = params.get(key) || "";
+            }
+        }
         document.querySelectorAll('.filter-chip[data-filter="brand"]').forEach(chip => {
             chip.classList.toggle("active", (chip.dataset.value || "") === brand);
         });
@@ -1379,6 +1435,22 @@
         });
     }
 
+    priceForm.addEventListener("submit", event => {
+        event.preventDefault();
+        clearTimeout(searchTimer);
+        const min = minInput.value, max = maxInput.value;
+        if (min !== "" && max !== "" && Number(min) > Number(max)) {
+            priceError.hidden = false; return;
+        }
+        priceError.hidden = true;
+        loadResults(buildUrl({ minPrice: min, maxPrice: max }), true, true);
+    });
+    document.getElementById("mpClearPrice").addEventListener("click", () => {
+        clearTimeout(searchTimer);
+        minInput.value = ""; maxInput.value = ""; priceError.hidden = true;
+        priceForm.querySelector("[data-price-slider]").dispatchEvent(new Event("price:sync"));
+        loadResults(buildUrl({ minPrice: "", maxPrice: "" }), true, true);
+    });
     searchInput.addEventListener("input", () => {
         clearTimeout(searchTimer);
 
@@ -1390,34 +1462,39 @@
     searchForm.addEventListener("submit", event => {
         event.preventDefault();
         clearTimeout(searchTimer);
-        loadResults(buildUrl({ search: searchInput.value.trim() }));
+        loadResults(buildUrl({ search: searchInput.value.trim() }), true, true);
     });
 
     searchPanel.addEventListener("click", event => {
         const chip = event.target.closest(".filter-chip");
-        if (!chip) return;
+        if (!chip || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 
         event.preventDefault();
 
+        clearTimeout(searchTimer);
         const filter = chip.dataset.filter;
         const value = chip.dataset.value || "";
 
         if (filter === "brand") {
-            loadResults(buildUrl({ brand: value }));
+            loadResults(buildUrl({ brand: value, category: "" }), true, true);
         }
         else if (filter === "category") {
-            loadResults(buildUrl({ category: value }));
+            loadResults(buildUrl({ category: value, brand: "" }), true, true);
         }
     });
 
     resultsContainer.addEventListener("change", event => {
         if (!event.target.matches(".sort-select")) return;
-        loadResults(buildUrl({ sort: event.target.value }));
+        loadResults(buildUrl({ sort: event.target.value }), true, true);
     });
 
     window.addEventListener("popstate", () => {
+        clearTimeout(searchTimer);
         const params = new URLSearchParams(window.location.search);
         searchInput.value = params.get("search") || "";
+        minInput.value = params.get("minPrice") || "";
+        maxInput.value = params.get("maxPrice") || "";
+        priceForm.querySelector("[data-price-slider]").dispatchEvent(new Event("price:sync"));
         loadResults(params, false);
     });
 })();

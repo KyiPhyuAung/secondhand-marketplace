@@ -44,6 +44,8 @@
             break;
     }
 
+    var related = ViewBag.RelatedListings as IEnumerable<Marketplace.Web.Models.DeviceListing> ?? Enumerable.Empty<Marketplace.Web.Models.DeviceListing>();
+
     var orderedPhotos = Model.Photos?
         .OrderByDescending(x => x.IsPrimary)
         .ThenBy(x => x.DisplayOrder)
@@ -51,270 +53,173 @@
 }
 
 <style>
-
-    /* =========================
-       PAGE
-       ========================= */
-
     .details-page {
-        padding-bottom: 70px;
+        padding: 28px 18px 72px;
     }
 
     .details-shell {
-        border-radius: 28px;
-        overflow: hidden;
-        border: 0;
-
-        box-shadow:
-            0 18px 55px rgba(0, 0, 0, 0.09);
+        width: min(100%, 1440px);
+        margin: 0 auto;
     }
 
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 18px;
+        color: #5f6873;
+        text-decoration: none;
+        font-weight: 700;
+        transition: color .2s ease, transform .2s ease;
+    }
 
-    /* =========================
-       CATEGORY THEMES
-       ========================= */
+    .back-link:hover {
+        color: #202832;
+        transform: translateX(-2px);
+    }
+
+    .listing-panel {
+        border-radius: 28px;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid rgba(20, 30, 40, .06);
+        box-shadow: 0 22px 60px rgba(25, 35, 45, .10);
+    }
+
+    .details-header {
+        position: relative;
+        overflow: hidden;
+        padding: 34px 38px 32px;
+    }
 
     .theme-smartphone {
         background:
-            radial-gradient(
-                circle at top right,
-                rgba(92, 91, 255, 0.20),
-                transparent 38%
-            ),
-            linear-gradient(
-                145deg,
-                #ffffff,
-                #f3f5ff
-            );
+            radial-gradient(circle at top right, rgba(50, 110, 180, .20), transparent 38%),
+            linear-gradient(145deg, #ffffff, #edf3f8);
     }
 
     .theme-macbook {
         background:
-            radial-gradient(
-                circle at 85% 5%,
-                rgba(255, 255, 255, 0.95),
-                transparent 32%
-            ),
-            linear-gradient(
-                145deg,
-                #fafafa,
-                #dfe2e5
-            );
+            radial-gradient(circle at 85% 5%, rgba(255, 255, 255, .95), transparent 32%),
+            linear-gradient(145deg, #fafafa, #dfe2e5);
     }
 
     .theme-gaming {
         color: white;
-
         background:
-            radial-gradient(
-                circle at 90% 5%,
-                rgba(255, 75, 0, 0.36),
-                transparent 35%
-            ),
-            linear-gradient(
-                145deg,
-                #121212,
-                #272727
-            );
+            radial-gradient(circle at 90% 5%, rgba(255, 75, 0, .34), transparent 35%),
+            linear-gradient(145deg, #121212, #272727);
     }
 
     .theme-ultrabook {
         background:
-            radial-gradient(
-                circle at top right,
-                rgba(49, 205, 220, 0.20),
-                transparent 38%
-            ),
-            linear-gradient(
-                145deg,
-                #ffffff,
-                #eefbfc
-            );
+            radial-gradient(circle at top right, rgba(49, 170, 190, .18), transparent 38%),
+            linear-gradient(145deg, #ffffff, #eef8f9);
     }
 
     .theme-business {
         color: white;
-
         background:
-            radial-gradient(
-                circle at top right,
-                rgba(80, 120, 190, 0.27),
-                transparent 40%
-            ),
-            linear-gradient(
-                145deg,
-                #151e28,
-                #283b50
-            );
+            radial-gradient(circle at top right, rgba(80, 120, 190, .25), transparent 40%),
+            linear-gradient(145deg, #151e28, #283b50);
     }
 
     .theme-everyday,
     .theme-default {
         background:
-            radial-gradient(
-                circle at top right,
-                rgba(70, 140, 255, 0.18),
-                transparent 40%
-            ),
-            linear-gradient(
-                145deg,
-                #ffffff,
-                #eef4fb
-            );
-    }
-
-
-    /* =========================
-       HEADER
-       ========================= */
-
-    .details-header {
-        padding: 32px;
-        position: relative;
-        overflow: hidden;
+            radial-gradient(circle at top right, rgba(70, 120, 170, .16), transparent 40%),
+            linear-gradient(145deg, #ffffff, #eef3f7);
     }
 
     .details-watermark {
         position: absolute;
-
         right: 30px;
-        top: 5px;
-
+        top: 0;
         font-size: 9rem;
-
-        opacity: 0.05;
-
+        opacity: .05;
         user-select: none;
     }
 
     .theme-gaming .details-watermark,
     .theme-business .details-watermark {
-        opacity: 0.10;
+        opacity: .10;
     }
 
     .category-badge {
         display: inline-flex;
         align-items: center;
         gap: 7px;
-
         padding: 7px 13px;
-
         border-radius: 999px;
-
-        background:
-            rgba(255, 255, 255, 0.68);
-
+        background: rgba(255, 255, 255, .72);
         backdrop-filter: blur(10px);
-
-        font-size: 0.75rem;
-        font-weight: 750;
-
-        letter-spacing: 0.5px;
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .5px;
         text-transform: uppercase;
     }
 
     .theme-gaming .category-badge,
     .theme-business .category-badge {
-        background:
-            rgba(255, 255, 255, 0.12);
-
+        background: rgba(255, 255, 255, .12);
         color: white;
     }
 
     .device-title {
-        font-size: 2.3rem;
-        font-weight: 800;
-
-        letter-spacing: -1px;
-
-        margin-top: 22px;
-        margin-bottom: 5px;
+        margin: 20px 0 6px;
+        max-width: 900px;
+        font-size: clamp(2rem, 3vw, 3rem);
+        line-height: 1.08;
+        font-weight: 850;
+        letter-spacing: -1.1px;
     }
 
     .device-subtitle {
-        opacity: 0.68;
+        opacity: .72;
         font-size: 1rem;
     }
 
-
-    /* =========================
-       MAIN
-       ========================= */
-
     .details-content {
-        background: white;
+        padding: 34px;
+        background: #fff;
         color: #202124;
-
-        padding: 30px;
     }
 
     .details-grid {
         display: grid;
-
-        grid-template-columns:
-            minmax(0, 1.1fr)
-            minmax(300px, 0.9fr);
-
+        grid-template-columns: minmax(0, 1.55fr) minmax(330px, .85fr);
         gap: 30px;
+        align-items: start;
     }
-
-
-    /* =========================
-       PHOTO CAROUSEL
-       ========================= */
 
     .photo-section {
         min-width: 0;
     }
 
     .photo-carousel {
-        height: 430px;
-
         position: relative;
-
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        min-height: 390px;
+        max-height: 610px;
         border-radius: 22px;
-
         overflow: hidden;
-
-        background:
-            linear-gradient(
-                145deg,
-                #f6f7f9,
-                #e9ebee
-            );
-
-        border:
-            1px solid rgba(0, 0, 0, 0.05);
-
-        box-shadow:
-            inset 0 1px 0
-            rgba(255, 255, 255, 0.7);
-
+        background: linear-gradient(145deg, #f6f7f9, #e9ebee);
+        border: 1px solid rgba(0, 0, 0, .05);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
         user-select: none;
     }
 
-
-    /* Each photo */
-
     .carousel-image {
         position: absolute;
-
         inset: 0;
-
         width: 100%;
         height: 100%;
-
         object-fit: contain;
-
-        padding: 14px;
-
+        padding: 16px;
         opacity: 0;
-
-        transform: scale(0.985);
-
-        transition:
-            opacity 0.45s ease,
-            transform 0.55s ease;
+        transform: scale(.985);
+        transition: opacity .45s ease, transform .55s ease;
     }
 
     .carousel-image.active {
@@ -322,422 +227,313 @@
         transform: scale(1);
     }
 
-
-    /* =========================
-       ARROWS
-       ========================= */
-
     .carousel-arrow {
         position: absolute;
-
         top: 50%;
-
         transform: translateY(-50%);
-
         z-index: 10;
-
-        width: 44px;
-        height: 44px;
-
+        width: 46px;
+        height: 46px;
         border: 0;
-
         border-radius: 50%;
-
         display: flex;
         align-items: center;
         justify-content: center;
-
-        background:
-            rgba(20, 20, 20, 0.42);
-
-        color: white;
-
+        background: rgba(20, 20, 20, .44);
+        color: #fff;
         font-size: 1.7rem;
-
-        line-height: 1;
-
         cursor: pointer;
-
         backdrop-filter: blur(10px);
-
-        -webkit-backdrop-filter: blur(10px);
-
         opacity: 0;
-
-        transition:
-            opacity 0.2s ease,
-            background 0.2s ease,
-            transform 0.2s ease;
+        transition: opacity .2s ease, background .2s ease, transform .2s ease;
     }
 
-    .photo-carousel:hover
-    .carousel-arrow {
+    .photo-carousel:hover .carousel-arrow {
         opacity: 1;
     }
 
     .carousel-arrow:hover {
-        background:
-            rgba(20, 20, 20, 0.70);
-
-        transform:
-            translateY(-50%)
-            scale(1.06);
+        background: rgba(20, 20, 20, .72);
+        transform: translateY(-50%) scale(1.06);
     }
 
-    .carousel-arrow-left {
-        left: 14px;
-    }
-
-    .carousel-arrow-right {
-        right: 14px;
-    }
-
-
-    /* =========================
-       PHOTO COUNTER
-       ========================= */
+    .carousel-arrow-left { left: 14px; }
+    .carousel-arrow-right { right: 14px; }
 
     .photo-counter {
         position: absolute;
-
         right: 14px;
         bottom: 14px;
-
         z-index: 10;
-
         padding: 6px 11px;
-
         border-radius: 999px;
-
-        background:
-            rgba(20, 20, 20, 0.55);
-
-        color: white;
-
-        font-size: 0.75rem;
+        background: rgba(20, 20, 20, .58);
+        color: #fff;
+        font-size: .75rem;
         font-weight: 700;
-
         backdrop-filter: blur(10px);
-
-        -webkit-backdrop-filter: blur(10px);
     }
-
-
-    /* =========================
-       DOTS
-       ========================= */
 
     .carousel-dots {
         display: flex;
-
         align-items: center;
         justify-content: center;
-
         gap: 7px;
-
         margin-top: 13px;
     }
 
     .carousel-dot {
         width: 7px;
         height: 7px;
-
         border: 0;
-
         border-radius: 50%;
-
         padding: 0;
-
         background: #ccd0d6;
-
         cursor: pointer;
-
-        transition:
-            width 0.25s ease,
-            background 0.25s ease;
+        transition: width .25s ease, background .25s ease;
     }
 
     .carousel-dot.active {
         width: 22px;
-
         border-radius: 999px;
-
-        background: #5557e8;
+        background: #3d4a58;
     }
-
-
-    /* =========================
-       NO PHOTO
-       ========================= */
 
     .photo-placeholder {
         height: 100%;
-
         display: flex;
         flex-direction: column;
-
         justify-content: center;
         align-items: center;
-
         text-align: center;
-
         color: #8a8f98;
-
         padding: 30px;
     }
 
     .photo-placeholder-icon {
         font-size: 4rem;
-
-        opacity: 0.42;
-
+        opacity: .42;
         margin-bottom: 12px;
     }
 
     .photo-placeholder-title {
         font-size: 1rem;
-
-        font-weight: 750;
-
+        font-weight: 800;
         color: #62676f;
     }
 
     .photo-placeholder-subtitle {
-        font-size: 0.82rem;
-
+        font-size: .82rem;
         margin-top: 6px;
-
         color: #969ba3;
     }
 
-
-    /* =========================
-       SUMMARY CARD
-       ========================= */
-
     .summary-card {
         border-radius: 22px;
-
-        background: #fafafa;
-
-        padding: 25px;
-
-        border:
-            1px solid rgba(0, 0, 0, 0.05);
-
+        background: #f8f9fa;
+        padding: 26px;
+        border: 1px solid rgba(0, 0, 0, .055);
+        box-shadow: 0 8px 24px rgba(20, 30, 40, .04);
         height: fit-content;
+        position: sticky;
+        top: 24px;
     }
 
     .price-label {
-        color: #777;
-
-        font-size: 0.82rem;
-
-        margin-bottom: 4px;
+        color: #7b828a;
+        font-size: .8rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: .45px;
     }
 
     .price-value {
-        font-size: 2rem;
-
-        font-weight: 850;
-
-        letter-spacing: -0.7px;
+        font-size: clamp(1.75rem, 2.4vw, 2.35rem);
+        line-height: 1.1;
+        font-weight: 900;
+        letter-spacing: -.8px;
+        color: #202832;
+        overflow-wrap: anywhere;
     }
 
     .price-currency {
-        font-size: 0.75em;
-
-        font-weight: 650;
+        font-size: .48em;
+        font-weight: 750;
+        letter-spacing: .2px;
+        color: #6d7680;
     }
 
     .summary-divider {
         margin: 22px 0;
-
-        border-color:
-            rgba(0, 0, 0, 0.08);
+        border-color: rgba(0, 0, 0, .08);
     }
 
     .summary-row {
         display: flex;
-
         justify-content: space-between;
-
         align-items: center;
-
         gap: 20px;
-
-        padding: 10px 0;
-
-        border-bottom:
-            1px solid
-            rgba(0, 0, 0, 0.06);
+        padding: 11px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, .06);
     }
 
-    .summary-row:last-child {
-        border-bottom: 0;
-    }
+    .summary-row:last-child { border-bottom: 0; }
 
     .summary-label {
-        color: #777;
-
-        font-size: 0.85rem;
+        color: #7b828a;
+        font-size: .84rem;
+        flex: 0 0 auto;
     }
 
     .summary-value {
-        font-weight: 700;
-
+        font-weight: 750;
         text-align: right;
+        overflow-wrap: anywhere;
     }
 
     .status-badge {
         display: inline-flex;
-
         padding: 6px 10px;
-
         border-radius: 999px;
-
         background: #eaf8ef;
-
         color: #208144;
-
-        font-size: 0.78rem;
-
-        font-weight: 750;
+        font-size: .78rem;
+        font-weight: 800;
     }
 
-
-    /* =========================
-       SPECIFICATIONS
-       ========================= */
-
-    .specifications-section {
-        margin-top: 36px;
+    .section-block {
+        margin-top: 34px;
+        border-radius: 22px;
+        background: #fff;
+        border: 1px solid rgba(20, 30, 40, .07);
+        padding: 26px;
     }
 
     .section-heading {
         font-size: 1.25rem;
+        font-weight: 850;
+        letter-spacing: -.3px;
+        margin: 0 0 16px;
+        color: #202832;
+    }
 
-        font-weight: 800;
-
-        letter-spacing: -0.3px;
-
-        margin-bottom: 18px;
+    .description-text {
+        margin: 0;
+        color: #4f5964;
+        font-size: .98rem;
+        line-height: 1.75;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
     }
 
     .spec-grid {
         display: grid;
-
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
     }
 
     .spec-card {
         border-radius: 16px;
-
         padding: 17px 18px;
-
         background: #f8f9fa;
-
-        border:
-            1px solid
-            rgba(0, 0, 0, 0.045);
-
-        transition:
-            transform 0.2s ease,
-            box-shadow 0.2s ease;
+        border: 1px solid rgba(0, 0, 0, .045);
+        transition: transform .2s ease, box-shadow .2s ease;
     }
 
     .spec-card:hover {
         transform: translateY(-2px);
-
-        box-shadow:
-            0 8px 25px
-            rgba(0, 0, 0, 0.06);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, .06);
     }
 
     .spec-name {
-        font-size: 0.75rem;
-
+        font-size: .75rem;
         color: #888;
-
         margin-bottom: 4px;
-
         text-transform: uppercase;
-
-        letter-spacing: 0.35px;
+        letter-spacing: .35px;
     }
 
     .spec-value {
-        font-size: 0.98rem;
-
-        font-weight: 700;
+        font-size: .98rem;
+        font-weight: 750;
+        overflow-wrap: anywhere;
     }
-
-
-    /* =========================
-       ACTIONS
-       ========================= */
 
     .details-actions {
         display: flex;
-
         gap: 12px;
-
-        margin-top: 30px;
+        margin-top: 26px;
     }
 
     .details-actions .btn {
         border-radius: 12px;
-
         padding: 11px 20px;
-
-        font-weight: 650;
+        font-weight: 700;
     }
 
+    @@media (max-width: 1180px) {
+        .details-grid {
+            grid-template-columns: minmax(0, 1.3fr) minmax(310px, .9fr);
+            gap: 24px;
+        }
 
-    /* =========================
-       RESPONSIVE
-       ========================= */
+        .details-content {
+            padding: 28px;
+        }
+    }
 
-    @@media (max-width: 991px) {
-
+    @@media (max-width: 950px) {
         .details-grid {
             grid-template-columns: 1fr;
         }
 
+        .summary-card {
+            position: static;
+        }
+
         .photo-carousel {
-            height: 370px;
+            min-height: 360px;
         }
     }
 
-
-    @@media (max-width: 767px) {
+    @@media (max-width: 700px) {
+        .details-page {
+            padding: 18px 10px 50px;
+        }
 
         .details-header {
-            padding: 25px;
+            padding: 26px 22px;
         }
 
         .details-content {
-            padding: 20px;
+            padding: 18px;
+        }
+
+        .listing-panel {
+            border-radius: 22px;
         }
 
         .device-title {
-            font-size: 1.75rem;
+            font-size: 1.8rem;
         }
 
         .photo-carousel {
-            height: 310px;
-
+            min-height: 0;
+            aspect-ratio: 4 / 3;
             border-radius: 18px;
         }
 
         .carousel-arrow {
             opacity: 1;
-
             width: 40px;
             height: 40px;
+        }
+
+        .summary-card,
+        .section-block {
+            padding: 20px;
+            border-radius: 18px;
         }
 
         .spec-grid {
@@ -752,601 +548,357 @@
             width: 100%;
         }
     }
-
 </style>
 
-
-<div class="container mt-5 details-page">
-
+<div class="details-page @categoryClass" data-page-release="studio-detail-r6" data-brand="@Model.Brand">
     <div class="details-shell">
 
+        <a asp-action="Index" asp-fragment="marketplaceResults" class="back-link">
+            ← Back to Nexora
+        </a>
 
-        <!-- CATEGORY HEADER -->
+        <div class="mp-detail-columns">
+        <aside class="mp-detail-left" aria-label="Explore more devices">
+            <h2>Explore</h2>
+            <a asp-action="Index" asp-fragment="marketplaceResults" asp-route-category="@Model.Category">@Model.Category <span>↗</span></a>
+            <a asp-action="Index" asp-fragment="marketplaceResults" asp-route-brand="@Model.Brand">@Model.Brand <span>↗</span></a>
+            <h3>Shop by budget</h3>
+            <form asp-action="Index" asp-fragment="marketplaceResults" method="get">
+                <input type="hidden" name="category" value="@Model.Category" />
+                <div class="studio-price-slider" data-price-slider data-ceiling="@((ViewBag.PriceCeiling is decimal ceiling) ? ceiling.ToString(System.Globalization.CultureInfo.InvariantCulture) : "20000000")">
+                    <div class="studio-price-fallback"><label for="detailMin">Price (MMK)</label>
+                <input id="detailMin" name="minPrice" type="number" min="0" step="1" placeholder="Minimum" />
+                <label class="visually-hidden" for="detailMax">Maximum price</label>
+                <input id="detailMax" name="maxPrice" type="number" min="0" step="1" placeholder="Maximum" /></div>
+                </div>
+                <button class="mp-btn mp-btn-dark" type="submit">Browse devices</button>
+            </form>
+            <small>Opens matching listings without changing this device.</small>
+        </aside>
+        <div class="listing-panel">
 
-        <div class="details-header @categoryClass">
+            <div class="details-header @categoryClass">
+                <div class="details-watermark">@categoryIcon</div>
 
-            <div class="details-watermark">
-                @categoryIcon
-            </div>
+                <div class="category-badge">
+                    <span>@categoryIcon</span>
+                    @Model.Category
+                </div>
 
-            <div class="category-badge">
+                <h1 class="device-title">@Model.Title</h1>
 
-                <span>
-                    @categoryIcon
-                </span>
-
-                @Model.Category
-
-            </div>
-
-
-            <h1 class="device-title">
-                @Model.Title
-            </h1>
-
-
-            <div class="device-subtitle">
-
-                @Model.Brand
-
-                @if (!string.IsNullOrWhiteSpace(Model.Model))
-                {
-                    <span>
-                        • @Model.Model
-                    </span>
-                }
-
-            </div>
-
-        </div>
-
-
-        <!-- MAIN CONTENT -->
-
-        <div class="details-content">
-
-            <div class="details-grid">
-
-
-                <!-- =========================
-                     PHOTO CAROUSEL
-                     ========================= -->
-
-                <div class="photo-section">
-
-                    @if (
-                        orderedPhotos != null &&
-                        orderedPhotos.Any()
-                    )
+                <div class="device-subtitle">
+                    @Model.Brand
+                    @if (!string.IsNullOrWhiteSpace(Model.Model))
                     {
-                        <div class="photo-carousel"
-                             id="photoCarousel">
+                        <span> • @Model.Model</span>
+                    }
+                </div>
+            </div>
 
-                            @for (
-                                int i = 0;
-                                i < orderedPhotos.Count;
-                                i++
-                            )
-                            {
-                                var photo =
-                                    orderedPhotos[i];
+            <div class="details-content">
 
-                                <img
-                                    src="@photo.FilePath"
-                                    alt="@Model.Title photo @(i + 1)"
-                                    class="carousel-image @(i == 0 ? "active" : "")" />
-                            }
+                <div class="details-grid">
 
+                    <div class="photo-section">
+                        @if (orderedPhotos != null && orderedPhotos.Any())
+                        {
+                            <div class="photo-carousel" id="photoCarousel">
+
+                                @for (int i = 0; i < orderedPhotos.Count; i++)
+                                {
+                                    var photo = orderedPhotos[i];
+
+                                    <img src="@photo.FilePath"
+                                         alt="@Model.Title photo @(i + 1)"
+                                         class="carousel-image @(i == 0 ? "active" : "")" />
+                                }
+
+                                @if (orderedPhotos.Count > 1)
+                                {
+                                    <button type="button"
+                                            class="carousel-arrow carousel-arrow-left"
+                                            onclick="previousPhoto()"
+                                            aria-label="Previous photo">
+                                        ‹
+                                    </button>
+
+                                    <button type="button"
+                                            class="carousel-arrow carousel-arrow-right"
+                                            onclick="nextPhoto()"
+                                            aria-label="Next photo">
+                                        ›
+                                    </button>
+
+                                    <div class="photo-counter" id="photoCounter">
+                                        1 / @orderedPhotos.Count
+                                    </div>
+                                }
+                            </div>
 
                             @if (orderedPhotos.Count > 1)
                             {
-                                <button
-                                    type="button"
-                                    class="carousel-arrow carousel-arrow-left"
-                                    onclick="previousPhoto()"
-                                    aria-label="Previous photo">
-
-                                    ‹
-
-                                </button>
-
-
-                                <button
-                                    type="button"
-                                    class="carousel-arrow carousel-arrow-right"
-                                    onclick="nextPhoto()"
-                                    aria-label="Next photo">
-
-                                    ›
-
-                                </button>
-
-
-                                <div
-                                    class="photo-counter"
-                                    id="photoCounter">
-
-                                    1 / @orderedPhotos.Count
-
+                                <div class="carousel-dots" id="carouselDots">
+                                    @for (int i = 0; i < orderedPhotos.Count; i++)
+                                    {
+                                        <button type="button"
+                                                class="carousel-dot @(i == 0 ? "active" : "")"
+                                                onclick="goToPhoto(@i)"
+                                                aria-label="View photo @(i + 1)">
+                                        </button>
+                                    }
                                 </div>
                             }
-
-                        </div>
-
-
-                        @if (orderedPhotos.Count > 1)
+                        }
+                        else
                         {
-                            <div
-                                class="carousel-dots"
-                                id="carouselDots">
-
-                                @for (
-                                    int i = 0;
-                                    i < orderedPhotos.Count;
-                                    i++
-                                )
-                                {
-                                    <button
-                                        type="button"
-                                        class="carousel-dot @(i == 0 ? "active" : "")"
-                                        onclick="goToPhoto(@i)"
-                                        aria-label="View photo @(i + 1)">
-                                    </button>
-                                }
-
+                            <div class="photo-carousel">
+                                <div class="photo-placeholder">
+                                    <div class="photo-placeholder-icon">📷</div>
+                                    <div class="photo-placeholder-title">No device photos</div>
+                                    <div class="photo-placeholder-subtitle">
+                                        This listing does not have uploaded photos.
+                                    </div>
+                                </div>
                             </div>
                         }
-                    }
-                    else
-                    {
-                        <div class="photo-carousel">
+                    </div>
 
-                            <div class="photo-placeholder">
-
-                                <div class="photo-placeholder-icon">
-                                    📷
-                                </div>
-
-                                <div class="photo-placeholder-title">
-                                    No device photos
-                                </div>
-
-                                <div class="photo-placeholder-subtitle">
-                                    This listing does not have uploaded photos.
-                                </div>
-
-                            </div>
-
-                        </div>
-                    }
 
                 </div>
 
+                @if (TempData["ConnectWelcomeR98"] is string welcomeNotice) {
+                    <div class="nx98-saved-notice" role="status">@welcomeNotice <a asp-controller="Connect" asp-action="Index">Open messages →</a></div>
+                }
+                <partial name="_NexoraSellerLink" model="Model" />
+                <div class="nx98-inline-actions" id="nx98-contact">
+                    <partial name="_ContactActionsR98" model="Model" />
+                </div>
 
-                <!-- =========================
-                     SUMMARY
-                     ========================= -->
+                @if (!string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <section class="section-block">
+                        <h2 class="section-heading">About this device</h2>
+                        <p class="description-text">@Model.Description</p>
+                    </section>
+                }
 
-                <div class="summary-card">
+                @if (Model.Specifications != null && Model.Specifications.Any())
+                {
+                    <section class="section-block">
+                        <h2 class="section-heading">Device Specifications</h2>
 
-                    <div class="price-label">
-                        Expected Price
-                    </div>
+                        <div class="spec-grid">
+                            @foreach (var spec in Model.Specifications)
+                            {
+                                <div class="spec-card">
+                                    <div class="spec-name">@spec.Name</div>
+                                    <div class="spec-value">@spec.Value</div>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                }
 
-                    <div class="price-value">
-
-                        @Model.ExpectedPrice.ToString("N0")
-
-                        <span class="price-currency">
-                            MMK
-                        </span>
-
-                    </div>
-
-
-                    <hr class="summary-divider" />
-
-
-                    <div class="summary-row">
-
-                        <span class="summary-label">
-                            Condition
-                        </span>
-
-                        <span class="summary-value">
-                            @Model.Condition
-                        </span>
-
-                    </div>
-
-
-                    <div class="summary-row">
-
-                        <span class="summary-label">
-                            Status
-                        </span>
-
-                        <span class="status-badge">
-                            @Model.Status
-                        </span>
-
-                    </div>
-
-
-                    <div class="summary-row">
-
-                        <span class="summary-label">
-                            Brand
-                        </span>
-
-                        <span class="summary-value">
-                            @Model.Brand
-                        </span>
-
-                    </div>
-
-
-                    <div class="summary-row">
-
-                        <span class="summary-label">
-                            Model
-                        </span>
-
-                        <span class="summary-value">
-                            @Model.Model
-                        </span>
-
-                    </div>
-
-
-                    <div class="summary-row">
-
-                        <span class="summary-label">
-                            Photos
-                        </span>
-
-                        <span class="summary-value">
-                            @(orderedPhotos?.Count ?? 0)
-                        </span>
-
-                    </div>
-
-
-                    <div class="summary-row">
-
-                        <span class="summary-label">
-                            Listed
-                        </span>
-
-                        <span class="summary-value">
-
-                            @(Model.CreatedAt
-                                .ToLocalTime()
-                                .ToString("dd MMM yyyy"))
-
-                        </span>
-
-                    </div>
-
+                <div class="details-actions">
+                    <a asp-action="Index" asp-fragment="marketplaceResults" class="btn btn-outline-secondary">
+                        ← Back to Nexora
+                    </a>
                 </div>
 
             </div>
-
-
-            <!-- =========================
-                 SPECIFICATIONS
-                 ========================= -->
-
-            @if (
-                Model.Specifications != null &&
-                Model.Specifications.Any()
-            )
-            {
-                <div class="specifications-section">
-
-                    <h2 class="section-heading">
-                        Device Specifications
-                    </h2>
-
-
-                    <div class="spec-grid">
-
-                        @foreach (
-                            var spec in Model.Specifications
-                        )
-                        {
-                            <div class="spec-card">
-
-                                <div class="spec-name">
-                                    @spec.Name
-                                </div>
-
-                                <div class="spec-value">
-                                    @spec.Value
-                                </div>
-
-                            </div>
-                        }
-
-                    </div>
-
-                </div>
-            }
-
-
-            <!-- ACTIONS -->
-
-            <div class="details-actions">
-
-                <a asp-action="Index"
-                   class="btn btn-outline-secondary">
-
-                    ← Back to Marketplace
-
-                </a>
-
-            </div>
-
         </div>
+                    <aside class="summary-card mp-detail-right" aria-label="Device price and related listings">
+                        <div class="price-label">Expected Price</div>
 
+                        <div class="price-value">
+                            @Model.ExpectedPrice.ToString("N0")
+                            <span class="price-currency">MMK</span>
+                        </div>
+
+                        <hr class="summary-divider" />
+
+                        <div class="summary-row">
+                            <span class="summary-label">Condition</span>
+                            <span class="summary-value">@Model.Condition</span>
+                        </div>
+
+                        <div class="summary-row">
+                            <span class="summary-label">Status</span>
+                            <span class="status-badge" data-sale-status="@Model.Status">@(Model.Status == "Sold" ? "Sold out" : Model.Status)</span>
+                        </div>
+
+                        <div class="summary-row">
+                            <span class="summary-label">Brand</span>
+                            <span class="summary-value">@Model.Brand</span>
+                        </div>
+
+                        <div class="summary-row">
+                            <span class="summary-label">Model</span>
+                            <span class="summary-value">@Model.Model</span>
+                        </div>
+
+                        <div class="summary-row">
+                            <span class="summary-label">Photos</span>
+                            <span class="summary-value">@(orderedPhotos?.Count ?? 0)</span>
+                        </div>
+
+                        <div class="summary-row">
+                            <span class="summary-label">Listed</span>
+                            <span class="summary-value">
+                                @(Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy"))
+                            </span>
+                        </div>
+                        <section class="r6-listing-insight">
+                            <h2>Listing activity</h2>
+                            <div class="r6-stat-grid"><div><strong>@ViewBag.InterestCount</strong><small>Interested</small></div><div><strong>@ViewBag.SellerPostCount</strong><small>Seller listings</small></div></div>
+                            <small>Interest is a saved preference, not an offer or reservation.</small>
+                        </section>
+                        <div class="mp-related">
+                            <h2>Similar devices</h2>
+                            @if (related.Any())
+                            {
+                                @foreach (var item in related)
+                                {
+                                    var thumb = item.Photos.OrderByDescending(p => p.IsPrimary).ThenBy(p => p.DisplayOrder).FirstOrDefault();
+                                    <a class="mp-related-item" asp-action="Details" asp-route-id="@item.Id">
+                                        @if (thumb != null) { <img src="@thumb.FilePath" alt="" loading="lazy" /> }
+                                        <span><strong>@item.Title</strong><small>@item.ExpectedPrice.ToString("N0") MMK</small></span>
+                                    </a>
+                                }
+                            }
+                            else { <small>No other available devices in this category yet.</small> }
+                        </div>
+                    </aside>
+        </div>
     </div>
-
 </div>
 
+<div class="nx98-contact-dock" aria-label="Quick seller actions">
+    <partial name="_ContactActionsR98" model="Model" />
+</div>
 
 @section Scripts {
-
 <script>
-
     let currentPhotoIndex = 0;
-
     let autoplayTimer = null;
-
     let touchStartX = 0;
-
     let touchEndX = 0;
 
-
-    const carousel =
-        document.getElementById(
-            "photoCarousel"
-        );
-
-
-    const photos =
-        document.querySelectorAll(
-            ".carousel-image"
-        );
-
-
-    const dots =
-        document.querySelectorAll(
-            ".carousel-dot"
-        );
-
+    const carousel = document.getElementById("photoCarousel");
+    const photos = document.querySelectorAll(".carousel-image");
+    const dots = document.querySelectorAll(".carousel-dot");
 
     function showPhoto(index) {
-
         if (photos.length <= 1) {
             return;
         }
-
 
         if (index >= photos.length) {
             index = 0;
         }
 
-
         if (index < 0) {
-            index =
-                photos.length - 1;
+            index = photos.length - 1;
         }
-
 
         currentPhotoIndex = index;
 
+        photos.forEach(function (photo, i) {
+            photo.classList.toggle("active", i === currentPhotoIndex);
+        });
 
-        photos.forEach(
-            function (photo, i) {
+        dots.forEach(function (dot, i) {
+            dot.classList.toggle("active", i === currentPhotoIndex);
+        });
 
-                photo.classList.toggle(
-                    "active",
-                    i === currentPhotoIndex
-                );
-
-            }
-        );
-
-
-        dots.forEach(
-            function (dot, i) {
-
-                dot.classList.toggle(
-                    "active",
-                    i === currentPhotoIndex
-                );
-
-            }
-        );
-
-
-        const counter =
-            document.getElementById(
-                "photoCounter"
-            );
-
+        const counter = document.getElementById("photoCounter");
 
         if (counter) {
-
             counter.textContent =
                 (currentPhotoIndex + 1)
                 + " / "
                 + photos.length;
-
         }
-
     }
-
 
     function nextPhoto() {
-
-        showPhoto(
-            currentPhotoIndex + 1
-        );
-
+        showPhoto(currentPhotoIndex + 1);
         restartAutoplay();
-
     }
-
 
     function previousPhoto() {
-
-        showPhoto(
-            currentPhotoIndex - 1
-        );
-
+        showPhoto(currentPhotoIndex - 1);
         restartAutoplay();
-
     }
-
 
     function goToPhoto(index) {
-
         showPhoto(index);
-
         restartAutoplay();
-
     }
 
-
     function startAutoplay() {
-
         if (photos.length <= 1) {
             return;
         }
 
-
         stopAutoplay();
 
-
-        autoplayTimer =
-            setInterval(
-                function () {
-
-                    showPhoto(
-                        currentPhotoIndex + 1
-                    );
-
-                },
-                4500
-            );
-
+        autoplayTimer = setInterval(
+            function () {
+                showPhoto(currentPhotoIndex + 1);
+            },
+            4500
+        );
     }
-
 
     function stopAutoplay() {
-
         if (autoplayTimer) {
-
-            clearInterval(
-                autoplayTimer
-            );
-
+            clearInterval(autoplayTimer);
             autoplayTimer = null;
-
         }
-
     }
-
 
     function restartAutoplay() {
-
         stopAutoplay();
-
         startAutoplay();
-
     }
 
-
-    if (
-        carousel &&
-        photos.length > 1
-    ) {
-
-        carousel.addEventListener(
-            "mouseenter",
-            stopAutoplay
-        );
-
-
-        carousel.addEventListener(
-            "mouseleave",
-            startAutoplay
-        );
-
+    if (carousel && photos.length > 1) {
+        carousel.addEventListener("mouseenter", stopAutoplay);
+        carousel.addEventListener("mouseleave", startAutoplay);
 
         carousel.addEventListener(
             "touchstart",
             function (event) {
-
-                touchStartX =
-                    event.changedTouches[0]
-                        .screenX;
-
+                touchStartX = event.changedTouches[0].screenX;
                 stopAutoplay();
-
             },
             { passive: true }
         );
-
 
         carousel.addEventListener(
             "touchend",
             function (event) {
+                touchEndX = event.changedTouches[0].screenX;
 
-                touchEndX =
-                    event.changedTouches[0]
-                        .screenX;
+                const difference = touchStartX - touchEndX;
 
-
-                const difference =
-                    touchStartX -
-                    touchEndX;
-
-
-                if (
-                    Math.abs(difference) > 45
-                ) {
-
+                if (Math.abs(difference) > 45) {
                     if (difference > 0) {
-
-                        showPhoto(
-                            currentPhotoIndex + 1
-                        );
-
+                        showPhoto(currentPhotoIndex + 1);
                     }
                     else {
-
-                        showPhoto(
-                            currentPhotoIndex - 1
-                        );
-
+                        showPhoto(currentPhotoIndex - 1);
                     }
-
                 }
 
-
                 startAutoplay();
-
             },
             { passive: true }
         );
 
-
         startAutoplay();
-
     }
-
 </script>
-
 }

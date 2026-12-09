@@ -1,8 +1,72 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model IEnumerable<Marketplace.Web.Models.DeviceListing>
+@{
+    ViewData["Title"] = "Home";
+    var listings = Model.ToList();
+    var categories = new[] { ("Smartphone", "01", "Phones"), ("MacBook", "02", "Apple notebooks"), ("Gaming Laptop", "03", "High performance"), ("Thin & Light Laptop", "04", "Portable computing"), ("Business Laptop", "05", "Work & productivity"), ("Everyday Laptop", "06", "Daily essentials") };
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="studio-home" data-page-release="studio-home-r93">
+    <div class="studio-topline"><span>DISCOVER / ELECTRONICS</span><span class="studio-version">STUDIO · R9.3</span></div>
+    <div class="studio-home-grid">
+        <aside class="studio-rail studio-home-left" aria-label="Home shopping filters">
+            <h2>Browse devices</h2>
+            <nav class="studio-category-links">
+                @foreach (var c in categories)
+                {
+                    <a asp-controller="DeviceListings" asp-action="Index" asp-fragment="marketplaceResults" asp-route-category="@c.Item1"><span>@c.Item2</span><strong>@c.Item1</strong><span aria-hidden="true">›</span></a>
+                }
+            </nav>
+            <hr />
+            <h2>Set your budget</h2>
+            <form asp-controller="DeviceListings" asp-action="Index" asp-fragment="marketplaceResults" method="get" class="studio-budget">
+                <div class="studio-price-slider" data-price-slider data-ceiling="@((ViewBag.PriceCeiling is decimal ceiling) ? ceiling.ToString(System.Globalization.CultureInfo.InvariantCulture) : "20000000")">
+                    <div class="studio-price-fallback"><label for="homeMin">Minimum (MMK)</label><input id="homeMin" name="minPrice" type="number" min="0" step="1" placeholder="No minimum" />
+                <label for="homeMax">Maximum (MMK)</label><input id="homeMax" name="maxPrice" type="number" min="0" step="1" placeholder="No maximum" /></div>
+                </div>
+                <button class="mp-btn mp-btn-dark" type="submit">Find devices</button>
+            </form>
+        </aside>
+        <div class="studio-home-center">
+            <section class="studio-hero">
+                <div class="studio-hero-copy"><span class="studio-kicker">NEXORA / TECH WORTH PASSING ON</span>
+                    <h1>Find your next<br /><span>upgrade.</span></h1>
+                    <p>Discover pre-owned laptops and smartphones. Find the right specifications, condition and price.</p>
+                    <form class="studio-search" asp-controller="DeviceListings" asp-action="Index" asp-fragment="marketplaceResults" method="get">
+                        <label class="visually-hidden" for="studioSearch">Search devices</label><input id="studioSearch" type="search" name="search" placeholder="Search devices…" /><button type="submit">Search <span aria-hidden="true">↗</span></button>
+                    </form>
+                    <a class="studio-hero-link" asp-controller="DeviceListings" asp-action="Index" asp-fragment="marketplaceResults">Explore all devices <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="studio-hero-visual nx-hero-visual" aria-hidden="true"><img src="~/art/nexora/hero.svg" alt="" width="640" height="420" /></div>
+            </section>
+            <section class="studio-latest">
+                <div class="studio-section-head"><div><span class="studio-kicker">RECENTLY ADDED</span><h2>Latest listings</h2></div><a asp-controller="DeviceListings" asp-action="Index" asp-fragment="marketplaceResults">View all →</a></div>
+                @if (listings.Count == 0)
+                {
+                    <div class="studio-empty"><h3>No available devices yet</h3><p>List your first device to get started.</p><a class="mp-btn mp-btn-dark" asp-controller="DeviceListings" asp-action="Create">Create a listing</a></div>
+                }
+                else
+                {
+                    <div class="studio-products">
+                    @foreach (var item in listings)
+                    {
+                        var photo = item.Photos.OrderByDescending(x => x.IsPrimary).ThenBy(x => x.DisplayOrder).FirstOrDefault();
+                        <div class="nx99-home-card"><a class="studio-product" asp-controller="DeviceListings" asp-action="Details" asp-route-id="@item.Id">
+                            <div class="studio-media">
+                                @if (photo != null) { <img src="@photo.FilePath" alt="@item.Title" loading="lazy" /> }
+                                else { <span class="studio-placeholder">@item.Brand</span> }
+                            </div>
+                            <div class="studio-product-info"><small>@item.Category · @item.Condition</small><h3>@item.Title</h3><strong>@item.ExpectedPrice.ToString("N0") <small>MMK</small></strong><span class="studio-product-arrow" aria-hidden="true">↗</span></div>
+                        </a><partial name="_NexoraSellerLink" model="item" /></div>
+                    }
+                    </div>
+                }
+            </section>
+        </div>
+        <aside class="studio-rail studio-home-right" aria-label="Marketplace shortcuts">
+            @await Component.InvokeAsync("Workspace")
+            <hr />
+            <span class="studio-kicker">YOUR NEXT MOVE</span><h2>Sell a device</h2><p>Give your unused technology a new owner.</p><a class="mp-btn mp-btn-dark" asp-controller="DeviceListings" asp-action="Create">Create listing ↗</a>
+            <hr /><h2>Quick browse</h2><nav class="studio-category-links"><a asp-controller="DeviceListings" asp-action="Index" asp-fragment="marketplaceResults" asp-route-sort="newest"><strong>Recently added</strong><span>›</span></a><a asp-controller="DeviceListings" asp-action="Index" asp-fragment="marketplaceResults" asp-route-sort="price-low"><strong>Lowest price first</strong><span>›</span></a><a asp-controller="DeviceListings" asp-action="Index" asp-fragment="marketplaceResults" asp-route-category="Gaming Laptop"><strong>Gaming laptops</strong><span>›</span></a><a asp-controller="DeviceListings" asp-action="Index" asp-fragment="marketplaceResults" asp-route-category="MacBook"><strong>MacBooks</strong><span>›</span></a></nav>
+            <hr /><h2>Before you buy</h2><p>Review the original photos, condition and specifications. Ask the seller about any wear or damage.</p>
+        </aside>
+    </div>
 </div>

@@ -1,0 +1,27 @@
+@page
+@model LoginModel
+@{ ViewData["Title"] = "Login"; }
+<div class="mp-auth">
+    <aside class="mp-auth-aside"><span class="mp-kicker"><span class="mp-dot"></span> NEXORA / ACCOUNT</span><div><h2>Good tech<br /> goes further<span>.</span></h2><p>Buy and sell pre-owned devices in one place.</p></div><span class="mp-auth-decoration" aria-hidden="true">M.</span></aside>
+    <section class="mp-auth-form"><span class="mp-eyebrow">YOUR ACCOUNT</span><h1>Welcome back.</h1><p>Log in to manage your devices and listings.</p>
+        <form id="account" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="mp-field"><label asp-for="Input.Email">Email address</label><input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="you@example.com" /><span asp-validation-for="Input.Email" class="text-danger"></span></div>
+            <div class="mp-field"><label asp-for="Input.Password">Password</label><input asp-for="Input.Password" class="form-control" autocomplete="current-password" placeholder="Enter password" /><span asp-validation-for="Input.Password" class="text-danger"></span></div><div class="mp-auth-options"><label asp-for="Input.RememberMe"><input class="form-check-input" asp-for="Input.RememberMe" /> Remember me</label><a asp-page="./ForgotPassword">Forgot password?</a></div>
+            <button id="login-submit" type="submit" class="mp-btn mp-btn-dark mp-auth-submit">Log in ↗</button>
+        </form>
+        <p class="mp-auth-bottom">New here? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a></p>
+        <p class="mp-auth-bottom"><a asp-page="./ResendEmailConfirmation">Resend email confirmation</a></p>
+        @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+        {
+            <form class="mp-external" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <p>Or continue with</p>
+                @foreach (var provider in Model.ExternalLogins!)
+                {
+                    <button type="submit" class="btn btn-outline-secondary" name="provider" value="@provider.Name">@provider.DisplayName</button>
+                }
+            </form>
+        }
+    </section>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

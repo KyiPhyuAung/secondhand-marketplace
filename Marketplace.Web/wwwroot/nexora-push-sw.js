@@ -1,0 +1,4 @@
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('push',e=>{let id=0;try{id=Number(e.data?.json()?.conversationId)||0;}catch{}e.waitUntil(self.registration.showNotification('Nexora Connect',{body:'You have a new direct message.',tag:'nexora-direct-'+id,data:{id}}));});
+self.addEventListener('notificationclick',e=>{e.notification.close();const id=Number(e.notification.data?.id)||0;const url=new URL('/Connect',self.location.origin);if(id>0)url.searchParams.set('id',id);e.waitUntil((async()=>{const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const w of windows){if(new URL(w.url).origin===self.location.origin){await w.navigate(url.href);await w.focus();return;}}await self.clients.openWindow(url.href);})());});

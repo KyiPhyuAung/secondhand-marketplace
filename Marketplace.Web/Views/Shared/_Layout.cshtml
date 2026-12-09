@@ -1,50 +1,73 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@using Marketplace.Web.Models
+@{ var studioPalette = StudioPersonalization.Normalize(User.Identity?.IsAuthenticated == true ? User.FindFirst(StudioPersonalization.PaletteClaim)?.Value : null); }
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-palette="@studioPalette" data-saved-palette="@studioPalette">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Marketplace.Web</title>
+    <title>@ViewData["Title"] · Nexora</title>
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('marketplace-theme') === 'dark' ? 'dark' : 'light'; } catch(e) {}</script>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Marketplace.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/marketplace-studio-r5.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/marketplace-studio-r6.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/marketplace-studio-r7.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/marketplace-connect-r9.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/marketplace-responsive-r91.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/marketplace-rails-r93.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/marketplace-connect-r95.css" asp-append-version="true" />
+    <link rel="icon" type="image/svg+xml" href="~/art/nexora/mark.svg" />
+    <link rel="stylesheet" href="~/css/nexora-r96.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nexora-r97.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nexora-r98.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nexora-r99.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nexora-r991.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nexora-r992.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nexora-r993.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nexora-r994.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nexora-create-r997.css" asp-append-version="true" />
+    <meta name="nexora-release" content="r997" />
+    <meta name="marketplace-ui" content="studio-r93" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Marketplace.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+<body class="mp-body mp-studio" data-ui-release="studio-r93">
+    <header class="mp-header">
+        <nav class="navbar navbar-expand-xxl navbar-light mp-nav" aria-label="Main navigation">
+            <div class="container-fluid mp-nav-inner">
+                <a class="navbar-brand mp-brand" asp-area="" asp-controller="Home" asp-action="Index"><img class="nx-mark" src="~/art/nexora/mark.svg" alt="" width="40" height="40" /> <span class="nx-wordmark">Nexora</span></a>
+                @if (User.Identity?.IsAuthenticated == true) { <partial name="_ConnectNotifications" /> }
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mp-nav-links">
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="DeviceListings" asp-action="Index">Explore</a></li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="DeviceListings" asp-action="MyListings">My listings</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Connect" asp-action="Index">Messages</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="People" asp-action="Index">People <span class="nx99-friend-count" id="nx99-friend-count" data-url="@Url.Action("PendingCount", "People")" hidden></span></a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Insights" asp-action="Index">Insights</a></li>
+                        }
                     </ul>
+                    <div class="mp-nav-account">@if (User.Identity?.IsAuthenticated == true) { <a class="nx993-settings-link" asp-area="" asp-controller="Settings" asp-action="Index" title="Settings &amp; privacy" aria-label="Settings &amp; privacy"><svg class="nx995-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 3h4l.7 3 2 .9 2.7-1.2 2 3.5-2.3 2v2.2l2.3 2-2 3.5-2.7-1.2-2 .9-.7 3h-4l-.7-3-2-.9-2.7 1.2-2-3.5 2.3-2v-2.2l-2.3-2 2-3.5 2.7 1.2 2-.9Z"/><circle cx="12" cy="12" r="3"/></svg> <span>Settings</span></a> }<button type="button" id="studio-theme-toggle" class="r6-theme-toggle" aria-pressed="false">Studio Light</button><partial name="_LoginPartial" /><a class="mp-btn mp-btn-dark mp-nav-sell" asp-area="" asp-controller="DeviceListings" asp-action="Create">+ Sell a device</a></div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Marketplace.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
+    <div class="container mp-main"><main role="main">@RenderBody()</main></div>
+    <footer class="mp-footer"><div class="mp-footer-inner"><div><strong>Nexora.</strong><span>Tech worth passing on.</span><span class="nx-signature">Fiona Edition · M²</span><span class="mp-release">UI / R9.9.7</span></div><div><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a><span>© @DateTime.Now.Year Nexora</span></div></div></footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/marketplace-price-r5.js" asp-append-version="true"></script>
+    <script src="~/js/marketplace-theme-r6.js" asp-append-version="true"></script>
+    <script src="~/js/marketplace-personal-r7.js" asp-append-version="true"></script>
+    <script src="~/js/marketplace-responsive-r91.js" asp-append-version="true"></script>
+    <script src="~/js/marketplace-rails-r93.js" asp-append-version="true"></script>
+    <script src="~/js/nexora-navigation-r991.js" asp-append-version="true"></script>
+    <script src="~/js/marketplace-notifications-r95.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+<script src="~/js/nexora-people-r99.js" asp-append-version="true"></script>
 </body>
 </html>

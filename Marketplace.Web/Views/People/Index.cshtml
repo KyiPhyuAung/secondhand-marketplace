@@ -1,0 +1,23 @@
+@model Marketplace.Web.Models.PeoplePage
+@{ ViewData["Title"] = "Nexora People"; }
+<div class="nx99-page">
+    <header class="nx99-hero"><span class="nx99-kicker">NEXORA / PEOPLE</span><h1>Good connections. Better deals.</h1><p>Discover members, visit seller profiles and connect with friends.</p><a class="mp-btn mp-btn-light" asp-action="Member">View my public profile →</a></header>
+    <div class="nx99-people-grid">
+        <aside class="nx99-panel"><h2>Friend requests <span class="nx99-count">@Model.Incoming.Count</span></h2>
+            @if (Model.Incoming.Count == 0) { <p class="nx99-muted">No incoming requests.</p> }
+            @foreach (var member in Model.Incoming) { <partial name="_MemberCard" model="member" /><form class="nx99-actions" asp-action="Friendship" method="post"><input type="hidden" name="id" value="@member.Id"/><button name="operation" value="accept" class="mp-btn mp-btn-dark">Accept</button><button name="operation" value="decline" class="mp-btn mp-btn-light">Decline</button></form> }
+            <h2>Sent requests <span class="nx99-count">@Model.Outgoing.Count</span></h2>
+            @if (Model.Outgoing.Count == 0) { <p class="nx99-muted">No pending outgoing requests.</p> }
+            @foreach (var member in Model.Outgoing) { <partial name="_MemberCard" model="member" /> }
+            <h2>Friends <span class="nx99-count">@Model.Friends.Count</span></h2>
+            @if (Model.Friends.Count == 0) { <p class="nx99-muted">Add a friend to start a direct conversation.</p> }
+            @foreach (var member in Model.Friends) { <partial name="_MemberCard" model="member" /> @if (!member.Restricted) { <form asp-controller="Connect" asp-action="StartDirect" method="post"><input type="hidden" name="id" value="@member.Id"/><button class="mp-btn mp-btn-light">Message friend</button></form> } }
+            <small class="nx99-muted">Up to 500 most recent connections are shown. Search People to find other members.</small>
+        </aside>
+        <section class="nx99-panel"><h2>Find people</h2><form class="nx99-search" method="get" asp-action="Index"><label class="visually-hidden" for="nx99-search">Search display name</label><input id="nx99-search" name="q" value="@Model.Search" maxlength="80" placeholder="Search by display name"/><button class="mp-btn mp-btn-dark">Search</button></form>
+            <div class="nx99-directory">@foreach (var member in Model.Members) { <partial name="_MemberCard" model="member" /> }</div>
+            @if (Model.Members.Count == 0) { <p class="nx99-muted">No matching members.</p> }
+            <nav class="nx99-actions" aria-label="People pages">@if (Model.Page > 1) { <a class="mp-btn mp-btn-light" asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page-1)">Previous</a> } @if (Model.More && Model.Page < 1000) { <a class="mp-btn mp-btn-light" asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page+1)">Next</a> }</nav>
+        </section>
+    </div>
+</div>

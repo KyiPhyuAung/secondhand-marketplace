@@ -1,0 +1,30 @@
+@model Marketplace.Web.Models.MemberProfile
+@{ ViewData["Title"] = Model.Member.Name + " · Nexora People"; }
+<div class="nx99-page">
+    <a class="nx99-back" asp-action="Index">← People &amp; friends</a>
+    <header class="nx99-hero nx99-profile-hero"><span class="nx99-kicker">NEXORA / MEMBER PROFILE</span>
+        <div class="nx99-identity"><span class="nx99-initial nx99-big" aria-hidden="true">@Model.Member.Name.Trim().FirstOrDefault()</span><div><h1>@Model.Member.Name</h1>@if (Model.ShowProfileDetails) { <p>Member since @Model.Member.Joined.ToString("MMMM yyyy")</p><span class="nx99-pill">@(Model.Member.Restricted ? "Account restricted" : Model.Member.EmailVerified ? "Email confirmed" : "Email not confirmed")</span> } else { <p>Profile details are private. Public marketplace identity and visible listings remain available.</p> @if (Model.Member.Restricted) { <span class="nx99-pill">Account restricted</span> } }</div></div>
+        <div class="nx99-actions">
+            @if (Model.Own) { <a asp-controller="Profile" asp-action="Index" class="mp-btn mp-btn-dark">Edit my profile</a> }
+            else if (Model.Relationship == "Friends") {
+                @if (!Model.Member.Restricted) { <form asp-controller="Connect" asp-action="StartDirect" method="post"><input type="hidden" name="id" value="@Model.Member.Id"/><button class="mp-btn mp-btn-dark">Message friend</button></form> }
+                <form asp-action="Friendship" method="post"><input type="hidden" name="id" value="@Model.Member.Id"/><button class="mp-btn mp-btn-light" name="operation" value="remove">Remove friend</button></form>
+            } else if (Model.Relationship == "Incoming") {
+                <form asp-action="Friendship" method="post"><input type="hidden" name="id" value="@Model.Member.Id"/>@if (!Model.Member.Restricted) { <button class="mp-btn mp-btn-dark" name="operation" value="accept">Accept request</button> }<button class="mp-btn mp-btn-light" name="operation" value="decline">Decline</button></form>
+            } else if (Model.Relationship == "Outgoing") {
+                <form asp-action="Friendship" method="post"><input type="hidden" name="id" value="@Model.Member.Id"/><button class="mp-btn mp-btn-light" name="operation" value="cancel">Cancel request</button></form>
+                <span class="nx99-muted">Friend request sent</span>
+            } else if (!Model.Member.Restricted && Model.AllowRequests) {
+                <form asp-action="Friendship" method="post"><input type="hidden" name="id" value="@Model.Member.Id"/><button class="mp-btn mp-btn-dark" name="operation" value="request">+ Add friend</button></form>
+            }
+            @if (!Model.Own) { <a class="mp-btn mp-btn-light" asp-controller="Safety" asp-action="Index" asp-route-id="@Model.Member.Id">Safety / report</a> }
+        </div>
+    </header>
+    <div class="nx99-stats"><div><small>AVAILABLE LISTINGS</small><strong>@Model.ActiveCount</strong></div>@if (Model.ShowProfileDetails) { <div><small>LISTINGS MARKED SOLD</small><strong>@Model.SoldCount</strong></div> }<div><small>SELLER VERIFICATION</small><strong class="nx99-notrated">Not assessed</strong></div></div>
+    <p class="nx99-trust">Email confirmation is not identity verification. Listing activity is not proof of a completed transaction. Inspect devices and agree safe handover arrangements.</p>
+    <section class="nx99-panel"><div class="nx99-sectionhead"><h2>Available devices</h2><span class="nx99-count">@Model.ActiveCount</span></div>
+        @if (Model.Listings.Count == 0) { <p class="nx99-muted">No available listings on this page.</p> }
+        <div class="nx99-listings">@foreach (var item in Model.Listings) { <a class="nx99-listing" asp-controller="DeviceListings" asp-action="Details" asp-route-id="@item.Id"><div class="nx99-media">@if (!string.IsNullOrWhiteSpace(item.Photo)) { <img src="@item.Photo" alt="@item.Title" loading="lazy"/> } else { <span>DEVICE</span> }</div><div class="nx99-listing-info"><small>@item.Category · @item.Condition</small><h3>@item.Title</h3><strong>@item.Price.ToString("N0") MMK</strong><span>View device →</span></div></a> }</div>
+        <nav class="nx99-actions" aria-label="Listing pages">@if (Model.Page > 1) { <a class="mp-btn mp-btn-light" asp-action="Member" asp-route-id="@Model.Member.Id" asp-route-page="@(Model.Page-1)">Previous</a> } @if (Model.Page*24 < Model.ActiveCount && Model.Page < 1000) { <a class="mp-btn mp-btn-light" asp-action="Member" asp-route-id="@Model.Member.Id" asp-route-page="@(Model.Page+1)">Next</a> }</nav>
+    </section>
+</div>

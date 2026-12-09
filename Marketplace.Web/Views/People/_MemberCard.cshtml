@@ -1,0 +1,5 @@
+@model Marketplace.Web.Models.MemberCard
+<a class="nx99-person" asp-controller="People" asp-action="Member" asp-route-id="@Model.Id">
+    <span class="nx99-initial" aria-hidden="true">@Model.Name.Trim().FirstOrDefault()</span>
+    <span><strong>@Model.Name</strong><small>Nexora member</small></span><span class="nx99-arrow" aria-hidden="true">↗</span>
+</a>

@@ -480,3 +480,29 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Nexora local runtime data and private configuration
+**/App_Data/
+**/uploads/
+**/chat-media/
+**/profile-avatars/
+**/appsettings.*.json
+**/launchSettings.json
+**/secrets.json
+**/.env*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.db
+**/*.sqlite*
+**/*.dump
+**/*.sql
+**/*.zip
+**/*.backup
+**/*.bak
+**/NuGet.Config
+**/*.credentials
+**/*.secrets
+**/.idea/
+**/.vscode/
+**/logs/
